@@ -25,13 +25,13 @@ A `#` heading is a page of its own. Its place in the file says which.
 
 | Page | Written | Shows |
 | --- | --- | --- |
-| Cover | The first `#` | The logo, the title and its subtitle |
+| Cover | The first `#` | The title and its subtitle |
 | Chapter | A `#` in between | One tab per chapter, each a link, and its rank, as in 02 / 05 |
 | Statement | A chapter without a subtitle | The title alone, in big letters |
 | Image | `# ![](file)` or `# <svg>` | The image or the HTML, filling the slide; not a chapter |
-| Closing | The last `#` | The title in the middle, over the art |
+| Closing | The last `#` | The title in the middle |
 
-_A paragraph under a `#` title is its subtitle. A chapter gives its slides a colour, the three in turn._
+_A paragraph under a `#` title is its subtitle. A theme with several accents gives each chapter one, in turn._
 
 # <svg>
 <pattern id="stripes-page" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="24" height="48" fill="currentColor" stroke="none" opacity=".12"/></pattern>
@@ -84,7 +84,7 @@ Code, images, tables, cards and diagrams. A visual puts the text beside it.
 
 An italic paragraph closing the slide. It sits in the footer, whatever the layout.
 
-_Three `###` or more: one tinted column each, the three colours in turn. `###.secondary` or `###.tertiary` picks one._
+_Three `###` or more: one column each, sharing the width._
 
 ## Text and visual
 
@@ -287,18 +287,18 @@ A class only for an exception
 
 ## Every class
 
-A class follows the hashes, as in `##.inverse Title`. Classes chain, as in `##.timeline.secondary`.
+A class follows the hashes, as in `##.inverse Title`. Classes chain, as in `##.timeline.inverse`.
 
 | Class | On | Does |
 | --- | --- | --- |
 | `agenda` | `##` | Lists the chapters |
 | `timeline` | `##` | Turns steps into a timeline |
 | `inverse` | `#` `##` | The other scheme: dark in a light deck, light in a dark one |
-| `primary` `secondary` `tertiary` | `#` `##` `###` | Turquoise, gold or purple for the accent; all inside follows |
+| `primary` `secondary` `tertiary` | `#` `##` `###` | The first, second or third accent of a theme that has several; all inside follows |
 | `c33` `c66` | `##` | A third or two thirds for the first of two columns |
 | `notint` | `##` | No panel under the first column |
 
-##.timeline.secondary Timeline
+##.timeline Timeline
 
 1. **Write**
    A markdown file, one heading for each slide.
@@ -309,23 +309,23 @@ A class follows the hashes, as in `##.inverse Title`. Classes chain, as in `##.t
 4. **Save**
    The markdown, one page or a PDF.
 
-_`##.timeline` turns steps into a timeline. `.secondary` tunes this slide to gold._
+_`##.timeline` turns steps into a timeline._
 
 ## Voices
 
 ### Primary
 
-Turquoise leads. A deck without chapters speaks in it from cover to closing.
+A theme's first accent leads. A deck without chapters speaks in it from cover to closing.
 
 ### Secondary
 
-Gold seconds it. `##.secondary` tunes a slide, `###.secondary` one column.
+The second accent. `##.secondary` tunes a slide to it, `###.secondary` one column.
 
 ### Tertiary
 
-Purple comes third. All that takes the accent follows: title words, numerals, marks and art.
+The third accent. All that takes the accent follows: title words, numerals and marks.
 
-_A chapter gives its slides a voice, the three in turn; a slide that names its own keeps it._
+_A theme with several accents gives each chapter a voice, in turn; a slide that names its own keeps it. The blank theme has one: its voices look alike._
 
 ##.inverse Schemes
 
@@ -342,7 +342,7 @@ Every slide has a light and a dark face. A deck opens in the system's scheme.
 <div class="sizes">
   <style>
     .sizes { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 205px; font-size: var(--t-s); }
-    .sizes b { display: block; margin-bottom: 18px; font: 600 1em/1 var(--display); letter-spacing: -.02em; color: var(--text); }
+    .sizes b { display: block; margin-bottom: 18px; font: 600 1em/1 var(--display); color: var(--text); }
     .sizes div:last-child b { color: var(--accent); }
   </style>
   <div><b style="font-size: var(--t-xs)">Aa</b>16</div>

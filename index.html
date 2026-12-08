@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="neoxam">
+<html lang="en" data-theme="blank">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
@@ -28,7 +28,7 @@
   #ctl button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 7px; background: none; color: #e6e6e6; cursor: pointer; }
   #ctl button:hover { background: #ffffff1f; }
   #ctl svg { width: 18px; height: 18px; }
-  body.overview #ctl [data-key=o], body.source #ctl [data-key=s] { color: var(--accent); }
+  body.overview #ctl [data-key=o], body.source #ctl [data-key=s] { background: #ffffff1f; color: var(--accent); }
 
   /* Modes, from the keyboard, the buttons or the hash: the source beside the slide, every slide at once */
   #src { display: none; }
@@ -56,7 +56,7 @@
   #help section { display: flex; flex-direction: column; gap: 14px; padding: 36px; border-right: 1px solid var(--rule); background: var(--cell); }
   #help h1 { margin: 0 0 10px; font: 600 var(--t-xl)/1.05 var(--display); letter-spacing: -.02em; color: var(--muted); }
   #help h1 i { font-style: normal; color: var(--accent); }
-  /* Three lines of markdown, the logo's chevron, the slide they make: title, panel, cell, progress. */
+  /* Three lines of markdown, the theme's chevron, the slide they make: title, panel, cell, progress. */
   #help pre { margin: 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-s); background: var(--surface); color: var(--muted); font: 13px/1.6 var(--mono); }
   #help pre b { color: var(--text); font-weight: 500; }
   #help pre u { color: var(--accent); text-decoration: none; }

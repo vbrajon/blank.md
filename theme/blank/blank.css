@@ -1,0 +1,238 @@
+/* Blank theme: no brand, described in design.md. Tokens first, then the page: frame, columns, components; then its marks: arrows and steps. */
+:root {
+  /* Black, white and greys, no hue. Light then dark: a slide picks its scheme with `color-scheme`, rules never ask which. */
+  --surface: light-dark(#fff, #000); --cell: light-dark(#fafafa, #ffffff0d); --rule: light-dark(#dcdcdc, #2a2a2a);
+  --text: light-dark(#212121, #fff); --muted: light-dark(#6c6c6c, #bebebe);
+  /* The accent is the text colour: words, lines and marks stand out by contrast alone. */
+  --accent: var(--text);
+  /* Red only says no: the cross of a list. */
+  --red: light-dark(#c8372d, #ff7a6b);
+  /* The system's typeface, as the system sets it: no file to load, no tracking on titles. */
+  --display: system-ui, sans-serif; --sans: system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* Sizes grow by 1.25, radii by the golden ratio. */
+  --t-xs: 16px; --t-s: 20px; --t-m: 25px; --t-l: 31px; --t-xl: 39px; --t-2xl: 49px; --t-4xl: 76px; --t-5xl: 95px; --t-6xl: 119px;
+  --r-xs: 6px; --r-s: 10px; --r-m: 16px;
+  /* The chevron is an open angle, a line drawn like the icons: every arrow is cut from it. */
+  --chevron: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14' fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round'><path d='M1 1l6 6-6 6'/></svg>") center / contain no-repeat;
+  /* One accent, so one voice: every chapter speaks alike. */
+  --voices: 1;
+}
+
+/* Around the slides, a ground in the deck's scheme: the slide's own colour around a slide alone, a shade apart in the overview and beside the source. */
+html { background: light-dark(#f0f0f0, #141414); }
+body { background-color: var(--surface); }
+/* The lines of the slide's frame run on over the ground: rails 100px in, rules at 132px and 819px. They are drawn at the slide's size and scaled with it, so a line reads the same inside the slide and outside. */
+body::before { content: ""; position: fixed; top: 0; left: 0; width: calc(100vw / var(--k)); height: calc(100vh / var(--k)); transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; --trace: linear-gradient(var(--rule) 0 0); background: var(--trace) calc(var(--x) / var(--k) - 700px) 0 / 1px 100%, var(--trace) calc(var(--x) / var(--k) + 699px) 0 / 1px 100%, var(--trace) 0 calc(50vh / var(--k) - 318px) / 100% 1px, var(--trace) 0 calc(50vh / var(--k) + 369px) / 100% 1px; background-repeat: no-repeat; }
+/* A phone held upright shows the slide over a bare ground; the overview draws its own lines, and a PDF none. */
+body:is(.turned, .overview, .flat)::before { content: none; }
+body.turned { background: none; }
+body.source { background-color: #0000; }
+/* In the overview the lines repeat with the tiles and scroll with them; the current slide wears a ring. */
+body.overview { --w: calc(var(--z) * 1600px + 24px); --h: calc(var(--z) * 900px + 24px); --col: linear-gradient(90deg, var(--rule) 1px, #0000 0); --row: linear-gradient(var(--rule) 1px, #0000 0); background: var(--col) calc(var(--pad) + var(--z) * 100px) 0 / var(--w) 100%, var(--col) calc(var(--pad) + var(--z) * 1499px) 0 / var(--w) 100%, var(--row) 0 calc(24px + var(--z) * 132px) / 100% var(--h), var(--row) 0 calc(24px + var(--z) * 819px) / 100% var(--h); background-attachment: local; }
+body.overview .slide.on { outline: 24px solid var(--accent); }
+/* A slide's number is as wide as the corner cell of its frame; the dot of an edited slide stands alone over a slide alone. */
+.tag { width: 100px; height: 132px; flex-direction: column-reverse; align-items: center; justify-content: space-between; padding: 20px 0 24px; background: var(--surface); color: var(--muted); font: 600 64px/1 var(--display); }
+body:not(.overview, .source, .flat) .tag.edited { background: none; font-size: 0; }
+.tag.edited { color: var(--text); }
+.tag.edited::after { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); }
+/* A film's controls are sized by Chromium from the film's size on screen, then scaled again with the slide. So a film is laid out at its size on screen and scaled back up: the two cancel, and the controls span it. */
+body:not(.overview, .flat) .slide[data-type] video { width: calc(100% * var(--k)); height: calc(100% * var(--k)); transform: scale(calc(1 / var(--k))); transform-origin: 0 0; }
+
+/* Inside the scope a selector only reaches below the slide: `&` and `:scope` are the slide itself. */
+@scope (.slide) {
+:scope { color-scheme: light; --line: linear-gradient(var(--rule) 0 0); padding: 0 130px 80px; background: var(--surface); color: var(--muted); font: 400 var(--t-m)/1.5 var(--sans); }
+&.dark { color-scheme: dark; }
+/* ::after is the frame, over the cells: two rails 100px in, a rule over the footer, one under the header, the same on every slide. On the footer rule a line in the accent runs as far as the deck has. Cells end on those lines, so a cell border and the frame are one line, never two. */
+:scope::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(var(--accent) 0 0) 100px 817px / calc(1400px * var(--progress)) 3px, var(--line) 100px 0 / 1px 100%, var(--line) 1499px 0 / 1px 100%, var(--line) 0 819px / 100% 1px, var(--line) 0 132px / 100% 1px; background-repeat: no-repeat; }
+
+/* Titles and bold take the text colour, running text stays muted. */
+h1, h2, h3, p, ul, ol, pre, figure, table, blockquote { margin: 0; }
+h1, h2, h3, b, td:first-child { font-weight: 600; color: var(--text); }
+h1, h2, h3, :is(.steps, .boxes) li > b, .node > b, ol.agenda a, .chapters a::after { font: 600 1em/1.15 var(--display); }
+h3, :is(.steps, .boxes) li > b, .node > b { font-size: 1.25em; }
+/* A title that marks words, italic or bold, steps back to grey: the marked words keep the accent. A title breaks into even lines. */
+:is(h1, h2, h3):has(i, b) { color: var(--muted); }
+:is(h1, h2, h3) :is(i, b) { font-style: normal; color: var(--accent); }
+h1, h2, h3 { text-wrap: balance; }
+a { color: inherit; text-decoration: underline 1px var(--accent); text-underline-offset: .18em; transition: color .15s, background-color .15s, text-decoration-color .15s; }
+a:hover { color: var(--accent); text-decoration: underline 2px var(--accent); }
+/* Inline code is a tinted chip of the text colour: it reads on the page, on a panel and on a tint alike. */
+code { padding: .1em .35em; border-radius: var(--r-xs); background: color-mix(in srgb, var(--text) 8%, #0000); color: var(--text); font: .85em var(--mono); }
+/* Labels are small tracked capitals, 16px wherever they stand. */
+.num, th, figcaption, :is(.steps, .boxes) span > i { font: 600 var(--t-xs)/1.5 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+/* Numerals count in two digits, in the display face: small for list ranks and chapters, one large size for steps, timeline, diagram nodes and agenda. */
+ol, .steps, .chapters { counter-reset: n; }
+ol > li, .steps > li, .chapters > a { counter-increment: n; }
+ol:not([class]) > li::before, ol.agenda a::before, .steps > li::before, .chapters a::before { content: counter(n, decimal-leading-zero); }
+ol:not([class]) > li::before, .chapters a::before { font: 600 .8em/1 var(--display); letter-spacing: .04em; color: var(--accent); }
+.steps > li::before, ol.agenda a::before, .node[data-n]::before { font: 600 var(--t-2xl)/1 var(--display); color: var(--accent); }
+
+/* Header: `##` is the title in a band 132px high, over the frame's rule, whatever the body holds. */
+h2 { height: 132px; padding-top: 48px; font-size: var(--t-2xl); }
+
+/* The body runs from rail to rail, so cells touch the frame; text keeps 30px off it. Cells split on the 12 columns and share a rule. Running text is 20px on every slide, less only where it would not fit. */
+/* Its outer pixel lies under the frame and is clipped: a cell border there would paint the line twice, darker than the rest of it. */
+.body { --fit: 20; flex: 1; min-height: 0; margin: 0 -30px; clip-path: inset(1px); }
+.full, .text, .visual, .cols > div { min-width: 0; padding: 45px 30px; }
+.full { display: flex; flex-direction: column; }
+.split { display: grid; grid-template-columns: 4fr 8fr; }
+.cols { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+&.c33 .cols { grid-template-columns: 4fr 8fr; }
+&.c66 :is(.split, .cols) { grid-template-columns: 8fr 4fr; }
+/* A visual opening the slide stands left: the text keeps its third, on the right. */
+.split:has(> .visual:first-child) { grid-template-columns: 8fr 4fr; }
+&.c66 .split:has(> .visual:first-child) { grid-template-columns: 4fr 8fr; }
+.visual:not(:first-child), .visual + .text, .cols > div + div { border-left: 1px solid var(--rule); }
+/* Two cells side by side: the first on a panel, unless the slide is `##.notint`. :where() keeps the rule under any cell's own background. */
+&:not(.notint) :where(.split > .text, .cols > div:first-child:nth-last-child(2)) { background: var(--cell); }
+:is(.full, .text, .cols > div) > * + * { margin-top: .75em; }
+/* Card lists that stack are cells of one grid: their rules meet. */
+.full > :is(.steps, .boxes) { margin-top: 0; }
+:is(.full, .text) > h3:first-of-type { font-size: var(--t-xl); }
+/* One column: the title holds the left 4 columns, a third of the 1400px between the rails, on a panel, the text the rest, a rule between them. */
+.full:has(> h3:first-child) { position: relative; display: block; padding-left: 496.67px; background: var(--line) 466.67px 0 / 1px 100% no-repeat, linear-gradient(var(--cell) 0 0) 0 0 / 466.67px 100% no-repeat; }
+&.notint .full:has(> h3:first-child) { background: var(--line) 466.67px 0 / 1px 100% no-repeat; }
+.full > h3:first-child { position: absolute; left: 30px; top: 45px; width: 407px; }
+.full > h3:first-child + * { margin-top: .3em; }
+
+/* Visuals stack from the top of their cell, level with the text. Card lists, tables and the agenda are cells themselves: they fill it, from rail to rail. */
+.visual { display: flex; flex-flow: row wrap; align-content: start; gap: 20px; min-height: 0; }
+.visual > * { flex-basis: 100%; }
+:is(.full, .visual):has(> :is(.steps, .boxes, table, .agenda)) { align-content: stretch; padding: 0; }
+:is(.full, .visual) > :is(img, svg:not(.icon)) { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+:is(.full, .visual) > :is(iframe, video) { width: 100%; height: 100%; border: 0; }
+/* An image alone in its cell fills it, edge to edge; alone on a `#` slide it fills the slide, with nothing over it. */
+:is(.full, .visual):has(> img:only-child) { padding: 0; }
+&[data-type="image"]::after { content: none; }
+&[data-type="image"] > :not(.tag) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; }
+/* Code fills its cell, on the ground of Pierre's theme: a Pierre file in the slide's scheme, numbered, at the size of the text; blocks stack on a rule. It scrolls in a box of its own, so the engine fits the text down until its longest line shows. */
+:is(.full, .visual):has(> .code) { display: grid; align-content: start; gap: 0; padding: 0; background: light-dark(#fff, #0a0a0a); }
+.code { padding: 20px 0; color: var(--text); font: 1em/1.5 var(--mono); --diffs-font-family: var(--mono); --diffs-font-size: 1em; --diffs-line-height: 1.5em; }
+.code + .code { margin: 0; border-top: 1px solid var(--rule); }
+.code pre { padding-left: 30px; font: inherit; white-space: pre; }
+/* A caption is the file's tab: its name in the code's face, on a bar over the code. */
+.code:has(figcaption) { padding-top: 0; }
+.code figcaption { display: flex; align-items: center; gap: .6em; margin-bottom: 20px; padding: 14px 30px; border-bottom: 1px solid var(--rule); background: var(--cell); color: var(--text); font: 500 var(--t-xs)/1.5 var(--mono); letter-spacing: 0; text-transform: none; }
+.code figcaption .icon { width: 1.1em; height: 1.1em; padding: 0; border: 0; color: var(--muted); }
+/* Tables want the width: they stack under the text. */
+.split:has(> .visual > table) { display: flex; flex-direction: column;
+  > .text { max-width: 1100px; padding-bottom: 30px; border-left: 0; background: none; }
+  > .visual { border-left: 0; }
+}
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: .75em 1.4em .75em 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+:is(th, td):first-child { padding-left: 30px; }
+th { padding-block: 1.2em; }
+
+/* Lists: a dot for a bullet, a numeral for a rank, a square box for a check, an icon when the item opens on one. Marks start on one edge, words on another. */
+:is(ul, ol):not([class]) { padding: 0; list-style: none; }
+/* Every mark is centred in a slot 1em wide; the words start .6em after it. */
+:is(ul, ol):not([class]) > li { position: relative; padding-left: 1.6em; }
+:is(ul, ol):not([class]) > li + li { margin-top: .45em; }
+ul:not([class]) > li::before { content: ""; position: absolute; left: .35em; top: .6em; width: .3em; height: .3em; border-radius: 50%; background: var(--muted); }
+ol:not([class]) > li::before { position: absolute; left: 0; top: .42em; width: 1.25em; text-align: center; }
+ul > li.check::before { left: .064em; top: .33em; display: grid; place-items: center; width: 1.3em; height: 1.3em; border: 1px solid var(--muted); border-radius: 0; background: none; color: var(--surface); font: 700 .7em/1 var(--sans); }
+ul > li.done { color: var(--text); }
+ul > li.done::before { content: "✓"; border-color: var(--accent); background: var(--accent); }
+ul > li:has(> .lead:first-child)::before { content: none; }
+/* An svg clips to its content box, rounded like its border: the ring must not cut the drawing. */
+.icon { flex: none; overflow: visible; width: 2.2em; height: 2.2em; padding: .55em; border: 1px solid var(--rule); border-radius: 50%; color: var(--text); stroke-width: 1.5; }
+.icon.lead { width: 1em; height: 1em; margin-right: .5em; padding: 0; border: 0; color: var(--accent); stroke-width: 2; vertical-align: -.14em; }
+.lead.i-x { color: var(--red); }
+li > .lead:first-child { margin: 0 .6em 0 -1.6em; }
+/* A quote: larger, in the text colour, behind a rule in the accent as text wears it. */
+:is(.full, .text, .cols > div) > * + blockquote { margin-top: .6em; }
+blockquote { padding-left: 20px; border-left: 3px solid var(--accent); color: var(--text); font-size: 1.25em; line-height: 1.4; }
+
+/* Card lists are cells sharing rules: title top left, icon ring top right, text under them. Ordered ones are steps, a rank each; unordered ones boxes, up to four to a row. */
+.steps, .boxes { display: grid; flex: 1; min-height: 0; padding: 0; list-style: none; line-height: 1.45; }
+.steps { grid-auto-flow: column; grid-auto-columns: 1fr; }
+.boxes { grid-template-columns: repeat(var(--n), 1fr); grid-auto-rows: 1fr; }
+:is(.steps, .boxes) > li { position: relative; display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: center; gap: .4em .8em; padding: 30px; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+:is(.steps, .boxes) > li > .icon { grid-area: 1 / 2; }
+:is(.steps, .boxes) > li > span { grid-column: 1 / -1; }
+:is(.steps, .boxes) span > i { display: block; margin-top: .5em; }
+/* Beside text, boxes pair up and steps run down: rank left, words in the middle, icon right. */
+.visual .boxes { grid-template-columns: 1fr 1fr; }
+.visual .steps { grid-auto-flow: row; grid-auto-rows: 1fr; }
+.visual .steps > li { grid-template-columns: 3.6em 1fr auto; align-content: start; gap: .1em 0; }
+.visual .steps > li::before { grid-row: 1 / span 3; }
+.visual .steps > li > :is(b, span) { grid-column: 2; }
+.visual .steps > li > .icon { grid-area: 1 / 3 / span 3; }
+/* Timeline: dots on a dashed line from rail to rail, the rank over it, the fact under it. The line stands 101px under the header rule, room for the ranks. */
+&.timeline .steps { flex: none; margin-top: 101px;
+  > li { padding: 2em 30px 0; border: 0; border-top: 1px dashed var(--muted); }
+  > li::before { position: absolute; left: 30px; top: -76px; }
+  > li::after { content: ""; position: absolute; left: 30px; top: -8px; width: 15px; height: 15px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px var(--surface); }
+  > li > b { color: var(--accent); font-size: 1.55em; }
+}
+/* Diagrams: nodes are free-standing cells; rows share the height, up to 280px each. */
+.graph { flex: 1; max-height: calc(var(--rows) * 280px); gap: 40px 52px; line-height: 1.4; }
+/* A node is a fill alone: a rule around it would read apart from the frame's. */
+.node { position: relative; display: flex; flex-direction: column; gap: .35em; padding: 1.1em; border: 1px solid #0000; background: var(--cell); }
+.node > .icon { margin-bottom: .4em; }
+.node[data-n]::before { content: attr(data-n); position: absolute; right: 18px; top: 18px; }
+.wire { width: 19px; height: 27.5px; background: var(--muted); mask: var(--chevron); }
+
+/* Agenda: one row per chapter, an arrow link at its end. */
+ol.agenda { display: flex; flex: 1; flex-direction: column; padding: 0; list-style: none; }
+ol.agenda li { flex: 1; max-height: 150px; border-bottom: 1px solid var(--rule); }
+ol.agenda a { display: grid; grid-template-columns: 4.6em 1fr auto; align-items: center; height: 100%; padding: 0 30px; color: var(--text); font-size: var(--t-xl); text-decoration: none; }
+/* Under the pointer a row takes a tint of the accent, its numeral the accent, and its arrow steps forward. */
+ol.agenda a::before, ol.agenda a::after { transition: color .15s, background-color .15s, translate .15s; }
+ol.agenda a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--text); text-decoration: none; }
+ol.agenda a:hover::after { background: var(--text); translate: 8px; }
+
+/* Footer band, under the rule: page and footnote. No logo: the engine's `.logo` stays out of the page. */
+.logo { display: none; }
+/* Tabular figures: the count stays put from one slide to the next. */
+.num { position: absolute; left: 130px; bottom: 28px; color: var(--text); font-variant-numeric: tabular-nums; }
+.num small { color: var(--muted); font-size: inherit; }
+/* The footnote runs from the page count to the text's right edge. */
+& > .aside { position: absolute; inset: 820px 130px 0 290px; align-content: center; font-size: var(--t-xs); line-height: 1.5; }
+
+/* `#` slides: the title in the middle of the page, a lead under it. A section with a title only is a statement, in big letters. */
+&.center { justify-content: center; }
+&.center h1 { max-width: 920px; font-size: var(--t-4xl); line-height: 1.08; }
+/* The subtitle counts for one line however long it runs, so a title stands at one height on every slide of its kind. */
+&.center > p:not(.aside) { max-width: 800px; height: 1.4em; margin-top: 26px; font-size: var(--t-l); line-height: 1.4; }
+&.section:not(:has(> p)) h1 { max-width: 1200px; font-size: var(--t-6xl); }
+/* Cover and closing leave the header band empty, centre their title under it and give the footer to a footnote, from one text edge to the other. */
+&:is(.cover, .closing) { padding-top: 132px; }
+&:is(.cover, .closing) h1 { font-size: var(--t-5xl); }
+&:is(.cover, .closing) > .aside { left: 130px; }
+&:is(.cover, .closing) .num, &.cover > :is(img, svg) { display: none; }
+&.closing { align-items: center; text-align: center; }
+/* Sections: one cell per chapter along the footer rule, each a link named by its title, this one lit. */
+.chapters { position: absolute; inset: auto 100px 80px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--rule); text-align: left; }
+.chapters a { display: flex; flex-direction: column; gap: 10px; padding: 22px 30px 26px; color: var(--text); text-decoration: none; transition: background-color .15s, box-shadow .15s; }
+.chapters a + a { border-left: 1px solid var(--rule); }
+.chapters a:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: inset 0 3px var(--rule); }
+/* The current chapter stands on a tint of the accent, under a rule in it. */
+.chapters a[aria-current] { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 0 3px var(--accent); }
+.chapters a::after { content: attr(title); }
+.chapters span { display: none; }
+/* The agenda and the chapters not current count in grey. */
+ol.agenda a:not(:hover)::before, .chapters a:not([aria-current], :hover)::before { color: var(--muted); }
+
+/* One arrow: the chevron, in neutral grey. */
+&:not(.timeline) .steps > li + li::after, ol.agenda a::after { content: ""; width: 19px; height: 27px; background: var(--muted); mask: var(--chevron); }
+/* Steps: a numeral at the top of each cell, the chevron on the rule it shares with the cell before, level with the numerals. The rule opens around it. */
+&:not(.timeline) .steps {
+  > li + li::after { position: absolute; left: -10px; top: 40.8px; }
+  > li:has(+ li) { border-right-color: #0000; background: var(--line) 100% 0 / 1px 33px, var(--line) 100% 100% / 1px calc(100% - 76px); background-repeat: no-repeat; background-origin: border-box; }
+}
+/* In a row the words follow the numeral, at the top, on lines the cells share; the last row takes what height is left. */
+&:not(.timeline) .full > .steps { grid-template-rows: repeat(5, auto) 1fr;
+  > li { grid-row: 1 / -1; grid-template-rows: subgrid; }
+  > li > b { grid-row: 2; }
+  > li > span { grid-row: 3; }
+  > li > span + span { grid-row: 4; }
+  > li > span + span + span { grid-row: 5; }
+  > li > :is(b, span) { align-self: start; }
+}
+/* Beside text the chevron sits on the rule above, over the numerals, pointing down. */
+.visual .steps > li + li::after { left: 48.8px; top: -14px; rotate: 90deg; }
+.visual .steps > li:has(+ li) { border-right-color: var(--rule); border-bottom-color: #0000; background: var(--line) 0 100% / 37px 1px, var(--line) 100% 100% / calc(100% - 80px) 1px; background-repeat: no-repeat; background-origin: border-box; }
+}
