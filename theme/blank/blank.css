@@ -185,9 +185,9 @@ ol.agenda a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent
 ol.agenda a:hover::after { background: var(--text); translate: 8px; }
 
 /* Footer band, under the rule: page, footnote, logo. */
-/* The logo is the icon's empty slide and the name beside it, drawn here: a border and a word, in the text colour of the slide's scheme. */
+/* The logo is the icon's empty slide and the name beside it, drawn here in the text colour of the slide's scheme. The slide keeps the icon's measures, .04em to a unit: 28 by 15.75, a line of 2.5, corners of 3.25. */
 .logo { position: absolute; right: 130px; bottom: 28px; display: flex; align-items: center; gap: .4em; color: var(--text); font: 600 var(--t-s)/1.2 var(--display); }
-.logo::before { content: ""; width: 1.1em; height: .62em; border: .09em solid; border-radius: .08em; }
+.logo::before { content: ""; width: 1.12em; height: .63em; border: .1em solid; border-radius: .13em; }
 .logo::after { content: "blank.md"; }
 /* Tabular figures: the count stays put from one slide to the next. */
 .num { position: absolute; left: 130px; bottom: 28px; color: var(--text); font-variant-numeric: tabular-nums; }
