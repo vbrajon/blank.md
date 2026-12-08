@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- An empty slide, 16 by 9: ink on a light browser, white on a dark one. -->
-  <style>rect { fill: none; stroke: #212121; stroke-width: 2.5; } @media (prefers-color-scheme: dark) { rect { stroke: #fff; } }</style>
-  <rect x="3.25" y="9.375" width="25.5" height="13.25" rx="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- blank.md's icon, traced from its first favicon.ico: a blank sheet, tilted, over its shadow. The white edge keeps it readable on a dark ground. -->
+  <g transform="rotate(-15.1 33.4 29.2)" stroke-linejoin="round">
+    <g fill="#fff" stroke="#fff"><rect x="9.4" y="14.35" width="36.4" height="41.3" rx=".3" stroke-width="6.4"/><rect x="15.5" y="8.65" width="35.8" height="41.1" rx=".3" stroke-width="9.5"/></g>
+    <rect x="9.4" y="14.35" width="36.4" height="41.3" rx=".3" fill="#171715"/>
+    <rect x="15.5" y="8.65" width="35.8" height="41.1" rx=".3" fill="#fff" stroke="#171715" stroke-width="3.1"/>
+  </g>
 </svg>
