@@ -417,6 +417,7 @@ A phone held upright turns the slide a quarter, so it fills the screen once the 
 - A tap on the half the deck reads towards goes on
 - A tap on the other half goes back
 - A tap on a link follows it
+- A swipe turns the page: left to go on, right to go back
 - No overview and no source: the slide alone
 
 # Thank you

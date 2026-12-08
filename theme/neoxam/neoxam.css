@@ -28,7 +28,7 @@
 html { --hair: var(--rule); background: light-dark(#f0f0ef, #141414); }
 body { background-color: var(--surface); }
 /* The lines of the slide's frame run on over the ground: rails 100px in, rules at 132px and 819px. They are drawn at the slide's size and scaled with it, so a line reads the same inside the slide and outside. */
-body::before { content: ""; position: fixed; top: 0; left: 0; width: calc(100vw / var(--k)); height: calc(100vh / var(--k)); transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; --trace: linear-gradient(var(--hair) 0 0); background: var(--trace) calc(var(--x) / var(--k) - 700px) 0 / 1px 100%, var(--trace) calc(var(--x) / var(--k) + 699px) 0 / 1px 100%, var(--trace) 0 calc(50vh / var(--k) - 318px) / 100% 1px, var(--trace) 0 calc(50vh / var(--k) + 369px) / 100% 1px; background-repeat: no-repeat; }
+body::before { content: ""; position: fixed; top: 0; left: 0; width: calc(100vw / var(--k)); height: calc(100dvh / var(--k)); transform: scale(var(--k)); transform-origin: 0 0; pointer-events: none; --trace: linear-gradient(var(--hair) 0 0); background: var(--trace) calc(var(--x) / var(--k) - 700px) 0 / 1px 100%, var(--trace) calc(var(--x) / var(--k) + 699px) 0 / 1px 100%, var(--trace) 0 calc(50dvh / var(--k) - 318px) / 100% 1px, var(--trace) 0 calc(50dvh / var(--k) + 369px) / 100% 1px; background-repeat: no-repeat; }
 /* A phone held upright shows the slide over a bare ground; the overview draws its own lines, and a PDF none. */
 body:is(.turned, .overview, .flat)::before { content: none; }
 body.turned { background: none; }

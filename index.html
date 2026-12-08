@@ -2,15 +2,18 @@
 <html lang="en" data-theme="blank">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Slides</title>
 <style>
   /* Engine: slides are drawn at 1600×900 and scaled to the window. It lays out; everything painted comes from the theme. */
   * { box-sizing: border-box; }
   /* The theme paints the ground around the slides, from the engine's measures: --x the slide's centre, --k its scale, and in the overview --z the zoom of a tile, --pad the margin beside the tiles. */
-  /* Taps turn the slides: two quick ones must not zoom the page. */
+  /* The page never zooms, and no browser enlarges its text: a slide is laid out to the pixel. */
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; }
-  html { color-scheme: light dark; }
+  html { color-scheme: light dark; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+  /* On a phone the page is the slide and nothing else: a touch turns it, and neither scrolls, pinches, selects text, calls a menu nor flashes. */
+  @media (pointer: coarse) { html { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: #0000; } }
   body { --x: 50vw; }
   /* Every slide is laid out, so it can be measured; one shows. */
   .slide { display: flex; visibility: hidden; position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; transform: scale(var(--k, 1)); flex-direction: column; overflow: hidden; }
@@ -37,6 +40,7 @@
   /* A phone held upright shows the slide a quarter turned, over a bare ground. */
   body.turned .slide { rotate: 90deg; }
   body.turned dialog { inset: 50% auto auto 50%; width: max-content; max-width: 90vh; max-height: 90vw; margin: 0; translate: -50% -50%; rotate: 90deg; }
+  body.turned #note { left: 0; bottom: 50%; translate: calc(24px - 50%) 50%; rotate: 90deg; }
   body.source { --x: 71vw; }
   body.source .slide { left: 71%; }
   body.source #ctl { left: calc(42% + 16px); }
@@ -66,7 +70,6 @@
   #help figure i:first-child, #help figure i:last-child { grid-column: 1 / -1; }
   #help figure i:nth-child(2) { background: linear-gradient(var(--cell) 0 0), var(--surface); }
   #help figure i:last-child { background: linear-gradient(90deg, var(--accent) 40%, var(--surface) 0); }
-  @media (pointer: coarse) { #help section { gap: 10px; padding: 24px; } #help dl { padding: 24px; } }
   #help dl { display: grid; grid-template-columns: auto auto; align-content: center; align-items: center; gap: 14px 32px; margin: 0; padding: 36px; }
   #help dt { display: flex; gap: 4px; }
   #help kbd { min-width: 30px; padding: 6px 9px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: var(--r-xs); background: var(--cell); font: 500 13px/1 var(--mono); text-align: center; white-space: nowrap; }
@@ -307,15 +310,15 @@ const parse = () => {
   agenda = `<ol class="agenda">${chapters.map(s => `<li><a href="#${slides.indexOf(s) + 1}">${inline(s.title)}</a></li>`).join("")}</ol>`;
 };
 const touch = matchMedia("(pointer: coarse)").matches;
-// What a newcomer needs, shown once per browser and again on `?`.
+// What a newcomer needs, shown once per browser and again on `?`. A phone has no keys, and no help.
 // A Mac names the command key Cmd, the others Ctrl.
 const mod = /Mac/.test(navigator.platform) ? "Cmd" : "Ctrl";
-const keys = touch ? [["Tap\u00a0ahead", "Next slide"], ["Tap\u00a0behind", "Previous slide"]] : [["← →", "Previous slide, next slide"], ["o", "Every slide at once"], ["s", "The source, to edit"], ["d", "The other scheme"], ["f", "Full screen"], [`${mod} S`, "Save as .md, .html or .pdf"], [`${mod} C`, "Copy the markdown"], ["?", "This help"], ["Esc", "Back to the slide"]];
+const keys = [["← →", "Previous slide, next slide"], ["o", "Every slide at once"], ["s", "The source, to edit"], ["d", "The other scheme"], ["f", "Full screen"], [`${mod} S`, "Save as .md, .html or .pdf"], [`${mod} C`, "Copy the markdown"], ["?", "This help"], ["Esc", "Back to the slide"]];
 const controls = [["ArrowLeft", "chevron-left", "Previous"], ["ArrowRight", "chevron-right", "Next"], ["o", "layout-grid", "Overview (o)"], ["s", "code", "Source (s)"]];
 document.body.insertAdjacentHTML("beforeend", `<div id="src"></div><nav id="ctl">${controls.map(([key, name, title]) => `<button data-key="${key}" title="${title}">${icon(name)}</button>`).join("")}</nav><dialog id="save"><form method="dialog">${["md", "html", "pdf"].map(f => `<button value="${f}">.${f}</button>`).join("")}<button value="drop">Drop the draft</button></form></dialog><dialog id="help" closedby="any"><section><h1>Markdown in, <i>slides</i> out.</h1><pre><u>##</u> <b>Title</b>\n<u>###</u> <b>Block</b>\n<u>-</u> an item</pre><hr><figure><i></i><i></i><i></i><i></i></figure></section><dl>${keys.map(([key, does]) => `<dt>${key.split(" ").map(k => `<kbd>${k}</kbd>`).join("")}</dt><dd>${does}</dd>`).join("")}</dl></dialog><output id="note"></output>`);
 
 // One slide at a time; ←, →, space, Page Up, Page Down, Home or End move. `o` opens the overview, where ↑ and ↓ move by a row and Enter opens the slide, `s` the source, one replacing the other; Escape leaves both. `?` lists the keys, `f` or Ctrl/Cmd+Enter fills the screen.
-// A phone has neither view: a tap on the half the deck reads towards goes on, on the other half goes back.
+// A phone has neither view: a tap or a swipe turns the slide.
 // A deck takes the system's scheme, and a `##.inverse` slide the other one. `d` flips every slide, as `.inverse` in the URL; `.dark` and `.light` there force one scheme on all, and `d` then swaps them.
 // The URL hash keeps the slide, the view and the scheme, as in #12.source.inverse.
 const system = matchMedia("(prefers-color-scheme: dark)"), views = touch ? [] : ["source", "overview"], schemes = ["dark", "light", "inverse"], cl = document.body.classList, scheme = dark => dark ? "dark" : "light";
@@ -581,8 +584,25 @@ addEventListener("click", e => {
     // A link to a slide keeps the view and the scheme, which its bare hash would drop.
     e.preventDefault();
     show(parseInt(link.hash.slice(1)));
-  } else if (touch && !e.target.closest("a, dialog")) show(at + ((cl.contains("turned") ? e.clientY / innerHeight : e.clientX / innerWidth) < .5 ? -1 : 1));
+  }
 });
+// A phone turns the slides by touch. A tap on the half the deck reads towards goes on, on the other half goes back; a swipe turns the page, left to go on and right to go back. A phone held upright reads downwards.
+// The page takes the touch it answers: no click follows, and a second quick tap zooms nothing. A link, a control, a film and the dot of an edited slide keep their tap; a tap beside a dialog closes it.
+if (touch) {
+  let from;
+  addEventListener("touchstart", e => from = e.touches.length === 1 && [e.touches[0].clientX, e.touches[0].clientY]);
+  addEventListener("touchend", e => {
+    const to = e.changedTouches[0], box = e.target.closest("dialog");
+    if (box === e.target) box.close();
+    if (!from || box) return;
+    const turned = cl.contains("turned"), dx = to.clientX - from[0], dy = to.clientY - from[1], along = turned ? dy : dx;
+    const swipe = Math.abs(along) > 40 && Math.abs(along) > Math.abs(turned ? dx : dy);
+    const tap = Math.hypot(dx, dy) < 10 && !e.target.closest("a, button, input, select, textarea, summary, video, audio, .tag.edited");
+    if (!swipe && !tap) return;
+    e.preventDefault();
+    show(at + (swipe ? -Math.sign(along) : (turned ? to.clientY / innerHeight : to.clientX / innerWidth) < .5 ? -1 : 1));
+  });
+}
 // Buttons never take focus, so space keeps moving slides instead of pressing the last button again.
 ctl.addEventListener("mousedown", e => e.preventDefault());
 ctl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) act(b.dataset.key); });
@@ -614,8 +634,9 @@ addEventListener("keydown", e => {
   }
   if (e.key === "c" && !typing && !`${getSelection()}`) navigator.clipboard.writeText(md).then(() => say("Markdown copied"));
 });
-// The pointer goes to the channel as a place on the slide, at most 20 times a second.
+// The pointer goes to the channel as a place on the slide, at most 20 times a second. A phone has no pointer to show, and no controls to call.
 addEventListener("mousemove", e => {
+  if (touch) return;
   ctl.classList.toggle("near", Math.abs(e.clientX - ctl.offsetLeft) < 320 && innerHeight - e.clientY < 160);
   if (viewing() || e.timeStamp - sent < 50) return;
   sent = e.timeStamp;
@@ -636,7 +657,7 @@ src.textContent = md;
 await build();
 open();
 join();
-if (!localStorage.getItem("slides:help")) {
+if (!touch && !localStorage.getItem("slides:help")) {
   localStorage.setItem("slides:help", 1);
   help.showModal();
 }
