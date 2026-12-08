@@ -25,7 +25,7 @@ A `#` heading is a page of its own. Its place in the file says which.
 
 | Page | Written | Shows |
 | --- | --- | --- |
-| Cover | The first `#` | The title and its subtitle |
+| Cover | The first `#` | The logo, the title and its subtitle |
 | Chapter | A `#` in between | One tab per chapter, each a link, and its rank, as in 02 / 05 |
 | Statement | A chapter without a subtitle | The title alone, in big letters |
 | Image | `# ![](file)` or `# <svg>` | The image or the HTML, filling the slide; not a chapter |

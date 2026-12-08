@@ -184,13 +184,15 @@ ol.agenda a::before, ol.agenda a::after { transition: color .15s, background-col
 ol.agenda a:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--text); text-decoration: none; }
 ol.agenda a:hover::after { background: var(--text); translate: 8px; }
 
-/* Footer band, under the rule: page and footnote. No logo: the engine's `.logo` stays out of the page. */
-.logo { display: none; }
+/* Footer band, under the rule: page, footnote, logo. */
+/* The logo is the icon's empty slide and the name beside it, drawn here: a border and a word, in the text colour of the slide's scheme. */
+.logo { position: absolute; right: 130px; bottom: 28px; display: flex; align-items: center; gap: .4em; color: var(--text); font: 600 var(--t-s)/1.2 var(--display); }
+.logo::before { content: ""; width: 1.1em; height: .62em; border: .09em solid; border-radius: .08em; }
+.logo::after { content: "blank.md"; }
 /* Tabular figures: the count stays put from one slide to the next. */
 .num { position: absolute; left: 130px; bottom: 28px; color: var(--text); font-variant-numeric: tabular-nums; }
 .num small { color: var(--muted); font-size: inherit; }
-/* The footnote runs from the page count to the text's right edge. */
-& > .aside { position: absolute; inset: 820px 130px 0 290px; align-content: center; font-size: var(--t-xs); line-height: 1.5; }
+& > .aside { position: absolute; inset: 820px 290px 0; align-content: center; font-size: var(--t-xs); line-height: 1.5; }
 
 /* `#` slides: the title in the middle of the page, a lead under it. A section with a title only is a statement, in big letters. */
 &.center { justify-content: center; }
@@ -198,10 +200,10 @@ ol.agenda a:hover::after { background: var(--text); translate: 8px; }
 /* The subtitle counts for one line however long it runs, so a title stands at one height on every slide of its kind. */
 &.center > p:not(.aside) { max-width: 800px; height: 1.4em; margin-top: 26px; font-size: var(--t-l); line-height: 1.4; }
 &.section:not(:has(> p)) h1 { max-width: 1200px; font-size: var(--t-6xl); }
-/* Cover and closing leave the header band empty, centre their title under it and give the footer to a footnote, from one text edge to the other. */
+/* Cover and closing open on the logo in the header band, at the size and height of a `##` title, and leave the footer to a footnote. */
 &:is(.cover, .closing) { padding-top: 132px; }
 &:is(.cover, .closing) h1 { font-size: var(--t-5xl); }
-&:is(.cover, .closing) > .aside { left: 130px; }
+&:is(.cover, .closing) .logo { inset: 48px auto auto 130px; font: 600 var(--t-2xl)/1.15 var(--display); }
 &:is(.cover, .closing) .num, &.cover > :is(img, svg) { display: none; }
 &.closing { align-items: center; text-align: center; }
 /* Sections: one cell per chapter along the footer rule, each a link named by its title, this one lit. */

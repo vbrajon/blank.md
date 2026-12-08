@@ -28,7 +28,7 @@ Plain, exact, nobody's. Five ideas carry it.
 - **Rails** · Two hairlines run down the slide, two cross it. Content sits in the cells they make, like a ledger.
 - **No hue** · Black, white and greys. Contrast does the work a colour would.
 - **Two-tone titles** · One short sentence, its key words in the text colour, the rest in grey.
-- **Nothing to load** · The system's typeface, no logo, no art, no file but the stylesheet and the icon.
+- **Nothing to load** · The system's typeface, a logo drawn in CSS, no art, no file but the stylesheet and the icon.
 - **Two schemes** · Every slide has a light and a dark face. `##.inverse` gives one slide the other.
 
 ## Colors
@@ -49,7 +49,7 @@ Plain, exact, nobody's. Five ideas carry it.
 
 - **Frame** · Rails 100px in, a rule under a 132px header, a rule over an 81px footer. The same on every slide.
 - **Cells** · Columns and cards end on the frame and share their rules: one line, never two.
-- **Top left** · Content starts at the top of its cell. Titles and numbers never move between slides.
+- **Top left** · Content starts at the top of its cell. Titles, numbers and logo never move between slides.
 - **Density** · One idea per slide.
 
 ## Shapes
