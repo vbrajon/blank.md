@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50.04 50.04">
+  <!-- The logo's mark. Its fourth chevron is ink on a light browser, white on a dark one. -->
+  <style>.ink { fill: #22211f; } @media (prefers-color-scheme: dark) { .ink { fill: #fff; } }</style>
+  <g fill="#0ed8b8"><path d="M25.0169 8.39568L16.6163 0L11.2927 5.3236L25.0169 19.0479L38.7412 5.3236L33.4176 0L25.0169 8.39568Z"/><path d="M25.0169 41.6332L33.4176 50.0338L38.7412 44.7052L25.0169 30.981L11.2927 44.7052L16.6163 50.0338L25.0169 41.6332Z"/><path d="M41.6331 25.0169L50.0338 16.6162L44.7102 11.2876L30.9809 25.0169L44.7102 38.7412L50.0338 33.4176L41.6331 25.0169Z"/></g>
+  <path class="ink" d="M8.40068 25.0169L0 33.4176L5.3236 38.7412L19.0529 25.0169L5.3236 11.2876L0 16.6162L8.40068 25.0169Z"/>
+</svg>

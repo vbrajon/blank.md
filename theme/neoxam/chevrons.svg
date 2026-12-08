@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2880 758">
+  <!-- The "Get started" band of neoxam.com in greys, to mask a colour: four chevrons a side, each over the one inside it, lighter towards the edge. -->
+  <defs>
+    <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="839" x2="240"><stop stop-color="#141414"/><stop offset="1" stop-color="#222"/></linearGradient>
+    <linearGradient id="b" gradientUnits="userSpaceOnUse" x1="619" x2="22"><stop stop-color="#2e2e2e"/><stop offset="1" stop-color="#4c4c4c"/></linearGradient>
+    <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="401" x2="0"><stop stop-color="#585858"/><stop offset="1" stop-color="#878787"/></linearGradient>
+    <linearGradient id="d" gradientUnits="userSpaceOnUse" x1="183" x2="0"><stop stop-color="#8a8a8a"/><stop offset="1" stop-color="#b5b5b5"/></linearGradient>
+    <filter id="s" x="-10%" y="-10%" width="130%" height="120%"><feDropShadow dx="6" dy="0" stdDeviation="10" flood-opacity=".55"/></filter>
+    <g id="side">
+      <path d="M0 0H839L460 379L839 758H0Z" fill="url(#a)"/>
+      <path d="M0 0H619L240 379L619 758H0Z" fill="url(#b)" filter="url(#s)"/>
+      <path d="M0 0H401L22 379L401 758H0Z" fill="url(#c)" filter="url(#s)"/>
+      <path d="M0 0H183L0 183ZM0 575L183 758H0Z" fill="url(#d)" filter="url(#s)"/>
+    </g>
+  </defs>
+  <use href="#side"/>
+  <use href="#side" transform="translate(2880) scale(-1 1)"/>
+</svg>

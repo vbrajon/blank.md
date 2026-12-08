@@ -1,12 +1,15 @@
 # blank.md
 
-A collaborative markdown editor for slides, documents and notebooks.
+Markdown in, slides out. One page reads one markdown file and shares it live.
 
 ## FEATURES
 
-- [x] Text Editor (line number, syntax highlighting, word count)
-- [x] Preview Slides or Document or Notebook (theme\*, import/export\*)
-- [x] Collaboration (multi cursor, pointer, follow, comments\*, undo/redo\*)
+- [x] Slides from a markdown file (layouts picked by the content, diagrams, code, themes)
+- [x] Source editor beside the slide, overview, light and dark schemes
+- [x] Save as `.md`, standalone `.html` or `.pdf`
+- [x] One channel per deck (slide, scheme, text, pointers), always on
+
+The guide is the default deck: `index.md`, at https://blank.md.
 
 ## IDEAS
 
@@ -22,9 +25,7 @@ A collaborative markdown editor for slides, documents and notebooks.
 
 - The project is meant to stay minimal and focused on writing, on a single md file.
 - The code is meant to stay on a single file, with no build step, and no/few dependencies.
-- The core features is the text editor, the rest should not introduce too much complexity or bloat.
-- Format command: `npx prettier --write --no-semi --print-width 1000 .`
-- Github pages: `cp index.html 404.html`
+- Run: `python3 -m http.server`, then `index.html` opens `index.md` and `index.html?name` opens `name.md`.
 
 ## INSPIRATION
 
@@ -48,6 +49,6 @@ A collaborative markdown editor for slides, documents and notebooks.
 
 ## COLLABORATION
 
-- CRDT: yjs / yjs-webrtc / yjs-indexeddb
+- CHANNEL: JSON over the relay, one topic per deck address, last text wins (CRDT: yjs, an idea)
 - SERVER: cloudflare DO, socket hibernate, TURN / STUN, no storage
 - SECURITY: password or webauthn + PRF, stored in documents

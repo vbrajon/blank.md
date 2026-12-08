@@ -1,1364 +1,645 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>blank.md</title>
-    <base target="_blank" />
-    <!-- prettier-ignore -->
-    <style>
-      :root { --background: #FFFFFF; --text: #000000; --muted: #757575; --active: #79B8FF; }
-      #editor, .enrich { --background: #0C1117; --text: #E1E4E8; background: var(--background); color: var(--text); }
-      * { margin: 0; padding: 0; box-sizing: border-box;accent-color: var(--active);caret-color: var(--active); }
-      html, body { width: 100%; height: 100%; overflow: hidden; display: flex; font-family: system-ui, sans-serif; }
-      #editor { flex: 1; min-width: 0; height: 100%; border: none; outline: none; resize: none; font: 13px/22px monospace; padding: 16px; tab-size: 2; white-space: pre-wrap; word-wrap: break-word; overflow-y: auto; overscroll-behavior: none; }
-      #preview { flex: 1; min-width: 0; height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; box-shadow: -1px 0 0 rgb(255 255 255 / 0.08); container-type: size; }
-      body:not(.editor) .enrich, body:not(.editor) > #editor, body:not(.preview) #preview { display: none; }
-      body.fullscreen #sidebar, body.fullscreen .enrich, body.fullscreen #menu-root { display: none !important; }
-      body.fullscreen #preview { position: fixed; inset: 0; z-index: 100000; box-shadow: none; }
-      body.fullscreen { overflow: hidden; }
-      @page { size: landscape; margin: 0; }
-      @media print {
-        html, body { overflow: visible; height: auto; display: block; background: white; }
-        #editor, .enrich, #menu-root, #sidebar { display: none !important; }
-        #preview { display: block !important; overflow: visible; height: auto; box-shadow: none; scroll-snap-type: none; container-type: inline-size; }
-        .snap { min-height: auto; page-break-after: always; break-after: page; page-break-inside: avoid; break-inside: avoid; background: white; }
-        .snap:last-child { page-break-after: auto; break-after: auto; }
-        .slide { width: 100%; border-radius: 0; box-shadow: none; }
-      }
-      .snap { scroll-snap-align: start; min-height: 100cqh; display: grid; place-items: center; background: #f5f5f5; }
-      .slide { width: min(90cqw, calc(90cqh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; overflow: hidden; columns: 2; column-gap: 2.5cqi; column-fill: auto; padding: 6.667cqi; font-weight: 400; line-height: 1.4; letter-spacing: -0.004em; background: var(--background); border-radius: 1cqi; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-      .slide > * { min-width: 0; min-height: 0; font-size: 2cqi; margin-bottom: 2.5cqi; break-inside: avoid; }
-      .slide > :is(h1, h2, h3) { column-span: all; }
-      .slide h1 { font-size: 6cqi; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-      .slide h2 { font-size: 4cqi; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
-      .slide h3 { font-size: 3cqi; font-weight: 700; letter-spacing: -0.01em; line-height: 1.4; }
-      .slide img { max-width: 100%; max-height: 100%; height: auto; object-fit: contain; }
-      .slide strong { font-weight: 700; }
-      .slide blockquote { max-width: 52.4cqi; border-left: 3px solid var(--muted); padding-left: 1em; color: var(--muted); font-style: italic; }
-      .slide a { color: var(--active); text-decoration: none; }
-      .slide a:hover { text-decoration: underline; }
-      .slide ul, .slide ol { padding-left: 1.2em; }
-      .slide li { margin-top: 0.35em; }
-      .slide li > ul, .slide li > ol { margin-top: 0.15em; }
-      .slide li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1em; }
-      .slide li > input[type="checkbox"] { margin-right: 0.4em; }
-      .slide pre { background: #F5F5F5; color: #1A1A1A; border-radius: 4px; padding: 1em 1.2em; overflow-x: auto; font-size: 1.53cqi; font-family: monospace; line-height: 1.7; position: relative; }
-      .slide pre[filename]::before { content: attr(filename); position: absolute; top: 0; right: 0; padding: 0.2em 0.6em; font: 600 0.75em/1.4 system-ui, sans-serif; color: #999; background: rgba(0,0,0,0.04); border-radius: 0 12px 0 6px; letter-spacing: 0.03em; }
-      .slide pre:not([filename])[language]::before { content: attr(language); position: absolute; top: 0; right: 0; padding: 0.2em 0.6em; font: 600 0.75em/1.4 system-ui, sans-serif; color: #999; background: rgba(0,0,0,0.04); border-radius: 0 12px 0 6px; text-transform: uppercase; letter-spacing: 0.03em; }
-      .slide pre .line.highlight { background: rgba(0,0,0,0.05); margin: 0 -1.2em; padding: 0 1.2em; display: inline-block; width: calc(100% + 2.4em); }
-      .slide pre code { background: none; padding: 0; border-radius: 0; font-size: inherit; color: inherit; }
-      .slide pre code .line { display: block; }
-      .slide code { background: rgba(0,0,0,0.05); padding: 0.15em 0.4em; border-radius: 6px; font-size: 88%; }
-      .slide table { border-collapse: collapse; width: 100%; font-size: 1.62cqi; }
-      .slide th, .slide td { border: 1px solid rgba(0,0,0,0.08); padding: 0.5em 0.8em; text-align: left; }
-      .slide th { background: rgba(0,0,0,0.03); font-weight: 600; }
-      /* Slide — Center */
-      .slide.center { columns: unset; display: flex; flex-direction: column; flex-wrap: nowrap; justify-content: center; align-items: center; text-align: center; gap: 1.44cqi; }
-      .slide.center > * { flex: none; margin-bottom: 0; }
-      /* Slide — Cards */
-      .slide.cards { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto 1fr; gap: 5.29cqi 3.85cqi; }
-      .slide.cards h2 { grid-column: 1 / -1; }
-      .slide.cards p { background: #cfcfcf; border-radius: 0.96cqi; padding: 2.4cqi 2.88cqi; display: flex; flex-direction: column; justify-content: space-between; font-size: 2.88cqi; font-weight: 700; }
-      /* Slide — Split list */
-      .slide.split { display: grid; grid-template-columns: 33.65cqi 1fr; grid-template-rows: repeat(3, auto); align-content: center; gap: 2.88cqi; }
-      .slide.split h2 { grid-column: 1; grid-row: 1 / 4; align-self: center; }
-      .slide.split p { grid-column: 2; }
-      /* Device Frames */
-      p:has(> .macbook), p:has(> .iphone), p:has(> .android) { position: relative; overflow: hidden; width: fit-content; max-width: 100%; max-height: 100%; }
-      p:has(> .macbook)::after, p:has(> .iphone)::after, p:has(> .android)::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: center / contain no-repeat; }
-      .macbook, .iphone, .android { width: auto; height: auto; max-width: 100%; object-fit: cover; display: block; -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-size: contain; mask-repeat: no-repeat; }
-      .slide img, .slide img.macbook, .slide img.iphone, .slide img.android { max-height: 45cqi; }
-      p:has(> .macbook)::after { background-image: url('assets/macbook.png'); }
-      .macbook { aspect-ratio: 1360 / 824; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1360 824'%3E%3Cpath transform='translate(138,28)' d='M14.4234 0C6.45759 0 0 6.45761 0 14.4235V705.9H1086V14.4234C1086 6.45759 1079.54 0 1071.58 0H612.742C610.867 0 609.348 1.51943 609.348 3.39375V16.1203C609.348 20.3375 605.929 23.7563 601.712 23.7563H484.288C480.071 23.7563 476.652 20.3375 476.652 16.1203V3.39375C476.652 1.51943 475.133 0 473.258 0H14.4234Z' fill='white'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1360 824'%3E%3Cpath transform='translate(138,28)' d='M14.4234 0C6.45759 0 0 6.45761 0 14.4235V705.9H1086V14.4234C1086 6.45759 1079.54 0 1071.58 0H612.742C610.867 0 609.348 1.51943 609.348 3.39375V16.1203C609.348 20.3375 605.929 23.7563 601.712 23.7563H484.288C480.071 23.7563 476.652 20.3375 476.652 16.1203V3.39375C476.652 1.51943 475.133 0 473.258 0H14.4234Z' fill='white'/%3E%3C/svg%3E"); }
-      p:has(> .iphone)::after { background-image: url('assets/iphone.png'); }
-      .iphone { aspect-ratio: 431 / 885; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 431 885'%3E%3Crect x='16' y='16' width='399' height='853' rx='40' fill='white'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 431 885'%3E%3Crect x='16' y='16' width='399' height='853' rx='40' fill='white'/%3E%3C/svg%3E"); }
-      p:has(> .android)::after { background-image: url('assets/android.png'); }
-      .android { aspect-ratio: 445 / 947; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 445 947'%3E%3Crect x='14' y='14' width='417' height='919' rx='36' fill='white'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 445 947'%3E%3Crect x='14' y='14' width='417' height='919' rx='36' fill='white'/%3E%3C/svg%3E"); }
-    </style>
-  </head>
-  <body class="editor">
-    <textarea id="editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
-    <div id="preview"></div>
-    <script type="module">
-      addEventListener("gesturestart", (e) => e.preventDefault())
-      addEventListener("touchmove", (e) => e.touches.length > 1 && e.preventDefault(), { passive: false })
-      // addEventListener("beforeunload", (e) => (e.returnValue = 0))
-      const editor = document.getElementById("editor")
-      const preview = document.getElementById("preview")
-
-      // --- Hash format: #<slide>.<class1>.<class2>... e.g. #1.preview.count-preview ---
-      const defaults = "editor preview collab count-words count-preview lines"
-      function parseHash() {
-        const parts = location.hash.slice(1).split(".")
-        const slide = Math.max(1, +parts[0] || 1)
-        const classes = parts.slice(1).filter(Boolean)
-        return { slide, classes }
-      }
-      function setHash(slide) {
-        location.hash = slide
-      }
-      editor.value = localStorage.text || (await fetch("/README.md").then((r) => r.text()))
-      editor.addEventListener("input", () => (localStorage.text = editor.value))
-      addEventListener("keydown", (e) => {
-        // NOTE: copy URL to clipboard or download file
-        if (e.key === "s" && (e.ctrlKey || e.metaKey)) {
-          e.preventDefault()
-          const blob = new Blob([editor.value], { type: "text/markdown" })
-          const a = document.createElement("a")
-          a.href = URL.createObjectURL(blob)
-          a.download = editor.value.split("\n")[0].replace(/^#+\s*/, "") + ".md"
-          a.click()
-          URL.revokeObjectURL(a.href)
-        }
-      })
-
-      // --- Basic renderers (instant, no deps) ---
-      const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      function splitSections(text) {
-        const parts = text.split(/\n\n/)
-        const chunks = [parts[0]]
-        for (let i = 1; i < parts.length; i++) {
-          const p = parts[i]
-          const m = p.match(/^(\d+)\. /)
-          if (/^#{1,6}[. ]/.test(p) || (m && !p.includes(`\n${+m[1] + 1}. `))) chunks.push(p)
-          else chunks[chunks.length - 1] += "\n\n" + p
-        }
-        let line = 0
-        return chunks.map((chunk, i) => {
-          if (i > 0) line += 1
-          const start = line
-          const first = chunk.split("\n")[0]
-          const cm = first.match(/^(#{1,6})(\.\S+)\s(.*)/)
-          const classes = cm ? cm[2].replace(/\./g, " ").trim() : ""
-          const md = cm ? cm[1] + " " + cm[3] + chunk.slice(first.length) : chunk
-          const lines = chunk.split("\n")
-          line += lines.length
-          return { start, classes, lines, md }
-        })
-      }
-      // prettier-ignore
-      function highlightBasic(text) {
-        const lines = text.split("\n"), out = []
-        let i = 0, inCode = false
-        while (i < lines.length) {
-          const raw = lines[i]
-          if (raw.startsWith("```")) { inCode = !inCode; out.push(`<div><span style="color:var(--muted)">${esc(raw)}</span></div>`); i++; continue }
-          if (inCode) { out.push(`<div><span style="color:var(--muted)">${esc(raw)}</span></div>`); i++; continue }
-          if (/^#{1,6}[. ]/.test(raw)) { out.push(`<div><span style="color:var(--active);font-weight:600">${esc(raw)}</span></div>`); i++; continue }
-          if (/^>/.test(raw)) { out.push(`<div><span style="font-style:italic">${esc(raw)}</span></div>`); i++; continue }
-          out.push("<div>" + (esc(raw) || " ").replace(/(\*\*[^*]+\*\*)/g, '<span style="font-weight:600">$1</span>').replace(/(\_[^_]+\_)/g, '<span style="font-style:italic">$1</span>').replace(/(~~[^~]+~~)/g, '<span style="text-decoration:line-through">$1</span>').replace(/(`[^`]+`)/g, '<span style="color:#d49575">$1</span>').replace(/(!?\[.*?\]\(.*?\))/g, '<span style="color:#6eb3f7">$1</span>').replace(/^([-*+]\s)/, '<span style="color:#cf8e8e">$1</span>').replace(/^(\d+\.\s)/, '<span style="color:#cf8e8e">$1</span>') + "</div>")
-          i++
-        }
-        return out.join("")
-      }
-      function renderBasic(text) {
-        return text
-          .replace(/^# (.+)$/gm, "<h1>$1</h1>")
-          .replace(/^## (.+)$/gm, "<h2>$1</h2>")
-          .replace(/^### (.+)$/gm, "<h3>$1</h3>")
-          .replace(/\*\*([^*]+)\*\*/g, `<strong>$1</strong>`)
-          .replace(/_([^_]+)_/g, `<em>$1</em>`)
-          .replace(/~~([^~]+)~~/g, `<del>$1</del>`)
-          .replace(/^```.*\n([\s\S]*?)^```$/gm, (_, code) => `<pre><code>${code.replace(/</g, "&lt;")}</code></pre>`)
-          .replace(/`([^`]+)`/g, `<code>$1</code>`)
-          .replace(/(^>.*(?:\n>.*)*)/gm, (m) => `<blockquote>${m.replace(/^> ?/gm, "")}</blockquote>`)
-          .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, `<img src="$2" alt="$1">`)
-          .replace(/\[([^\]]+)\]\(([^)]+)\)/g, `<a href="$2">$1</a>`)
-          .replace(/^\s*[-*+] \[( |x)\] (.+)$/gm, (_, c, t) => `<li><input type="checkbox" ${c === "x" ? "checked" : ""} disabled>${t}</li>`)
-          .replace(/^\s*[-*+] (.+)$/gm, "<li>$1</li>")
-          .replace(/^\s*\d+\. (.+)$/gm, "<li>$1</li>")
-          .replace(/(<li>.*<\/li>\n?)+/g, (m) => `<ul>${m}</ul>`)
-          .replace(/^(<img\b[^>]*>[^\n]*)$/gm, "<p>$1</p>")
-          .replace(/(?:^|\n)(?!<[huplso])((?:[^\n<].*\n?)+)/g, (_, p) => `<p>${p.trim()}</p>`)
-      }
-
-      // --- Upgraded renderers (loaded async) ---
-      let highlight = highlightBasic
-      let renderMarkdown = renderBasic
-      const deps = Promise.all([import("https://esm.sh/shiki"), import("https://esm.sh/@comark/html"), import("https://esm.sh/comark/plugins/highlight"), import("https://esm.sh/@shikijs/themes/github-light"), import("https://esm.sh/@shikijs/themes/github-dark"), import("https://esm.sh/@shikijs/langs/javascript"), import("https://esm.sh/@shikijs/langs/typescript"), import("https://esm.sh/@shikijs/langs/python")]).then(async ([shikiMod, comarkHtml, hlMod, gl, gd, js, ts, py]) => {
-        const shiki = await shikiMod.createHighlighter({ themes: ["github-dark"], langs: ["markdown", js.default, ts.default, py.default] })
-        highlight = (text) => {
-          const { tokens } = shiki.codeToTokens(text, { lang: "markdown", theme: "github-dark" })
-          return tokens.map((line) => "<div>" + (line.map((t) => `<span style="color:${t.color}${t.fontStyle & 2 ? ";font-weight:600" : ""}${t.fontStyle & 1 ? ";font-style:italic" : ""}${t.fontStyle & 8 ? ";text-decoration:line-through" : ""}">${esc(t.content)}</span>`).join("") || " ") + "</div>").join("")
-        }
-        const plugin = hlMod.default({ themes: { light: gl.default }, defaultColor: "light", languages: [js.default, ts.default, py.default] })
-        renderMarkdown = (md) => comarkHtml.render(md, { plugins: [plugin] })
-        editor.dispatchEvent(new Event("input"))
-      })
-
-      // --- Addons ---
-      await menu() // context menu settings, indicators
-      await enrich() // wraps a textarea with line numbers + syntax highlighting
-      await split() // splits textarea into preview and renders markdown
-      await sync() // bidirectional scroll sync between editor and preview, keyboard slide navigation
-      await collab() // collaboration, cursor presence, live editing, media
-
-      // Fullscreen: use native Fullscreen API with class sync
-      new MutationObserver(() => {
-        const want = document.body.classList.contains("fullscreen")
-        const is = !!document.fullscreenElement
-        if (want && !is && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {})
-        if (!want && is) document.exitFullscreen().catch(() => {})
-      }).observe(document.body, { attributeFilter: ["class"] })
-      document.addEventListener("fullscreenchange", () => {
-        document.body.classList.toggle("fullscreen", !!document.fullscreenElement)
-      })
-
-      // File drop: drop a .md file to restore editor content
-      const dropOverlay = document.createElement("div")
-      dropOverlay.className = "drop-overlay"
-      dropOverlay.innerHTML = "<span>Drop .md file to restore</span>"
-      document.body.appendChild(dropOverlay)
-      let dragCounter = 0
-      addEventListener("dragenter", (e) => {
-        e.preventDefault()
-        dragCounter++
-        dropOverlay.classList.add("active")
-      })
-      addEventListener("dragleave", (e) => {
-        e.preventDefault()
-        if (--dragCounter <= 0) {
-          dragCounter = 0
-          dropOverlay.classList.remove("active")
-        }
-      })
-      addEventListener("dragover", (e) => e.preventDefault())
-      addEventListener("drop", (e) => {
-        e.preventDefault()
-        dragCounter = 0
-        dropOverlay.classList.remove("active")
-        const file = [...(e.dataTransfer?.files || [])].find((f) => f.name.endsWith(".md") || f.type === "text/markdown" || f.type === "text/plain")
-        if (!file) return
-        file.text().then((text) => {
-          editor.value = text
-          editor.dispatchEvent(new Event("input"))
-        })
-      })
-
-      async function menu() {
-        // settings persistence - URL hash classes > localStorage > defaults
-        const volatileClasses = new Set(["collab-mic", "collab-cam", "collab-screen"])
-        const sanitizeSettings = (className) =>
-          String(className || "")
-            .split(/\s+/)
-            .filter(Boolean)
-            .filter((c) => !volatileClasses.has(c))
-            .join(" ")
-        const { classes: hashClasses } = parseHash()
-        if (hashClasses.length) document.body.className = sanitizeSettings(hashClasses.join(" "))
-        else document.body.className = sanitizeSettings(localStorage.getItem("settings") || defaults)
-        new MutationObserver(() => localStorage.setItem("settings", sanitizeSettings(document.body.className))).observe(document.body, { attributeFilter: ["class"] })
-
-        const style = document.createElement("style")
-        style.id = "menu-css"
-        style.textContent = `
-          #sidebar { width: 40px; height: 100%; flex-shrink: 0; background: #0C1117; display: flex; flex-direction: column; align-items: center; padding: 8px 0; gap: 2px; box-shadow: 1px 0 0 rgb(255 255 255 / 0.08); z-index: 10; user-select: none; }
-          #sidebar .sb-section { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; }
-          #sidebar .sb-section + .sb-section { border-top: 1px solid rgb(255 255 255 / 0.08); }
-          #sidebar .sb-icon { width: 32px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; color: #555; transition: color 0.15s, background 0.15s; }
-          #sidebar .sb-icon:hover { background: rgb(255 255 255 / 0.06); color: #999; }
-          #sidebar .sb-icon.active { color: var(--active); }
-          #sidebar .sb-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-          #sidebar .sb-feat { width: 28px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 3px; cursor: pointer; font: 600 10px/1 monospace; color: #444; transition: color 0.15s, background 0.15s; }
-          #sidebar .sb-feat:hover { background: rgb(255 255 255 / 0.06); color: #888; }
-          #sidebar .sb-feat.active { color: var(--active); }
-          #sidebar .sb-spacer { flex: 1; }
-          .collab-media { position: fixed; bottom: 8px; right: 8px; display: flex; gap: 12px; z-index: 99999; align-items: flex-end; justify-content: flex-end; flex-wrap: wrap-reverse; max-width: calc(100% - 100px); }
-          .collab-media .video-wrapper { position: relative; display: inline-block; }
-          .collab-media video, .collab-media audio { width: 180px; height: 135px; border-radius: 8px; background: #000; object-fit: cover; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: block; }
-          .collab-media .local-video { position: relative; width: 180px; height: 135px; border-radius: 8px; z-index: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.3); display: block; }
-          .collab-media .screen-share { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100000; border-radius: 0; object-fit: contain; background: #000; }
-          .collab-media .video-label { position: absolute; bottom: 4px; left: 4px; padding: 2px 6px; background: currentColor; color: #000; border-radius: 3px; font: 600 11px/1 monospace; z-index: 1; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
-            .collab-media .audio-badge { position: relative; width: 56px; height: 56px; border-radius: 999px; display: grid; place-items: center; font: 700 10px/1 monospace; color: #ddd; background: #111; }
-            .collab-media .video-label.mic-active { animation: pulse-badge 0.6s ease-in-out infinite; }
-            .collab-media .audio-badge.mic-active { animation: pulse-badge 0.6s ease-in-out infinite; }
-            @keyframes pulse-badge { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } }
-          .collab-media .video-wrapper.audio-only .video-label { bottom: -20px; left: 50%; transform: translateX(-50%); }
-          body:not(.collab) .collab-media { display: none; }
-          .drop-overlay { position: fixed; inset: 0; z-index: 200000; background: rgba(12,17,23,0.9); display: none; align-items: center; justify-content: center; }
-          .drop-overlay.active { display: flex; }
-          .drop-overlay span { font: 600 24px/1 system-ui, sans-serif; color: var(--active); pointer-events: none; }
-          .menu-count { position: fixed; z-index: 99999; background: transparent; color: #aaa; border: none; font: 12px/1 monospace; cursor: pointer; touch-action: manipulation; translate: -1px; }
-          .menu-count { bottom: 0; right: 0; padding: 0 10px; min-height: 28px; display: inline-flex; align-items: center; }
-          body.editor.preview .menu-count-editor { right: 50%; }
-          body:not(.count-words) .menu-count-editor { display: none; }
-          body:not(.count-preview) .menu-count-preview { display: none; }
-          body:not(.editor) .menu-count-editor, body:not(.preview) .menu-count-preview { display: none; }
-          .menu-context { position: fixed; z-index: 100000; background: rgba(21,21,22,0.95); border-radius: 4px; padding: 4px 0; display: none; min-width: 140px; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
-          .menu-context.open { display: block; }
-          .menu-context label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; font: 12px/1 monospace; color: #aaa; }
-          .menu-context label:hover { background: rgba(255,255,255,0.06); }
-        `
-        document.head.appendChild(style)
-
-        const sidebar = document.createElement("nav")
-        sidebar.id = "sidebar"
-        sidebar.innerHTML = `
-          <div class="sb-section">
-            <div class="sb-icon" data-class="editor" title="Editor"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
-            <div class="sb-feat" data-class="lines" title="Line numbers">L</div>
-            <div class="sb-feat" data-class="count-words" title="Word count">W</div>
-          </div>
-          <div class="sb-section">
-            <div class="sb-icon" data-class="preview" title="Preview"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-            <div class="sb-feat" data-class="count-preview" title="Slide count">S</div>
-            <div class="sb-feat" data-class="fullscreen" title="Fullscreen">F</div>
-          </div>
-          <div class="sb-section">
-            <div class="sb-icon" data-class="collab" title="Collaboration"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-            <div class="sb-feat" data-class="collab-mic" title="Microphone">M</div>
-            <div class="sb-feat" data-class="collab-cam" title="Camera">C</div>
-            <div class="sb-feat" data-class="collab-screen" title="Screen share">D</div>
-          </div>
-        `
-        document.body.insertBefore(sidebar, document.body.firstChild)
-
-        function syncAll() {
-          sidebar.querySelectorAll("[data-class]").forEach((el) => el.classList.toggle("active", document.body.classList.contains(el.dataset.class)))
-          document.querySelectorAll("input[data-class]").forEach((cb) => (cb.checked = document.body.classList.contains(cb.dataset.class)))
-        }
-        new MutationObserver(syncAll).observe(document.body, { attributeFilter: ["class"] })
-        sidebar.querySelectorAll("[data-class]").forEach((el) => {
-          el.addEventListener("click", () => document.body.classList.toggle(el.dataset.class))
-        })
-        syncAll()
-
-        const root = document.createElement("div")
-        root.id = "menu-root"
-        root.innerHTML = `
-          <div class="menu-context">
-            <label><input type="checkbox" data-class="editor"> Editor</label>
-            <label><input type="checkbox" data-class="preview"> Preview</label>
-            <label><input type="checkbox" data-class="fullscreen"> Fullscreen</label>
-            <label><input type="checkbox" data-class="lines"> Lines</label>
-            <label><input type="checkbox" data-class="count-words"> Word count</label>
-            <label><input type="checkbox" data-class="count-preview"> Slide count</label>
-            <label><input type="checkbox" data-class="collab"> Collaboration</label>
-          </div>
-          <div class="menu-count menu-count-editor"></div>
-          <div class="menu-count menu-count-preview"></div>
-        `
-        document.body.appendChild(root)
-
-        const wordsEl = root.querySelector(".menu-count-editor")
-        const previewEl = root.querySelector(".menu-count-preview")
-
-        // context menu on right click
-        const contextMenu = root.querySelector(".menu-context")
-        document.addEventListener("contextmenu", (e) => {
-          if (e.shiftKey) return
-          e.preventDefault()
-          contextMenu.style.left = e.clientX + "px"
-          contextMenu.style.top = e.clientY + "px"
-          contextMenu.querySelectorAll("input[data-class]").forEach((cb) => (cb.checked = document.body.classList.contains(cb.dataset.class)))
-          contextMenu.classList.add("open")
-        })
-        document.addEventListener("click", (e) => {
-          if (!e.target.closest(".menu-context")) contextMenu.classList.remove("open")
-        })
-        contextMenu.querySelectorAll("input[data-class]").forEach((cb) => {
-          cb.checked = document.body.classList.contains(cb.dataset.class)
-          cb.onchange = () => document.body.classList.toggle(cb.dataset.class, cb.checked)
-        })
-
-        // counters
-        function getWordCount(text) {
-          return (text.match(/\S+/g) || []).length
-        }
-        function getCurrentSlide(total) {
-          if (!preview.clientHeight) return Math.min(total, Math.max(1, parseHash().slide))
-          return Math.min(total, Math.max(1, Math.round(preview.scrollTop / preview.clientHeight) + 1))
-        }
-        function updateCounts() {
-          const words = getWordCount(editor.value)
-          wordsEl.textContent = `${words} word${words === 1 ? "" : "s"}`
-          const total = Math.max(1, preview.children.length)
-          const current = getCurrentSlide(total)
-          previewEl.textContent = `${current} / ${total}`
-        }
-        editor.addEventListener("input", updateCounts)
-        preview.addEventListener("scroll", updateCounts)
-        addEventListener("hashchange", updateCounts)
-        new MutationObserver(updateCounts).observe(preview, { childList: true })
-        updateCounts()
-      }
-
-      async function enrich() {
-        const style = document.createElement("style")
-        style.id = "enrich-css"
-        style.textContent = `
-          body:not(.lines) .ln { display: none; }
-          body.lines .enrich > textarea, body.lines .enrich > .hl { padding-left: 60px !important; }
-          .enrich { position: relative; min-width: 0; height: 100%; flex: 1; background: var(--background); }
-          .enrich > #editor { position: absolute; inset: 0; width: 100% !important; height: 100% !important; color: transparent; -webkit-text-fill-color: transparent; z-index: 1; background: transparent; }
-          .enrich > .hl { position: absolute; inset: 0; pointer-events: none; overflow-y: scroll; scrollbar-width: none; padding-bottom: 1lh; }
-          .enrich > .hl::-webkit-scrollbar { display: none; }
-          .enrich > .hl > div { min-height: 1lh; }
-          .enrich > .ln { position: absolute; left: 0; top: 0; bottom: 0; width: 40px; text-align: right; overflow-y: scroll; user-select: none; pointer-events: none; z-index: 2; scrollbar-width: none; background: inherit; padding-bottom: 1lh; }
-          .enrich > .ln::-webkit-scrollbar { display: none; }
-          .enrich > .ln > div.ln-active { color: var(--active); }
-          .enrich > .ln > div.ln-sep { box-shadow: 0 -1px 0 rgb(255 255 255 / 0.08); }
-          .enrich .hl span { white-space: pre-wrap; }
-        `
-        document.head.appendChild(style)
-
-        // Read textarea styles before reparenting
-        const cs = getComputedStyle(editor)
-        const font = cs.font
-        const padding = cs.padding
-        const paddingTop = cs.paddingTop
-        const tabSize = cs.tabSize
-        const whiteSpace = cs.whiteSpace
-        const wordWrap = cs.wordWrap
-        const bg = cs.backgroundColor
-
-        // Create wrapper, take textarea's place in layout
-        const wrap = document.createElement("div")
-        wrap.className = "enrich"
-        editor.parentNode.insertBefore(wrap, editor)
-        wrap.appendChild(editor)
-
-        // Highlight overlay
-        const hl = document.createElement("div")
-        hl.tabIndex = -1
-        hl.className = "hl"
-        hl.style.cssText = `font:${font};padding:${padding};tab-size:${tabSize};white-space:${whiteSpace};word-wrap:${wordWrap};overflow-wrap:break-word;color:var(--text);`
-        wrap.insertBefore(hl, editor)
-
-        // Line numbers
-        const ln = document.createElement("div")
-        ln.tabIndex = -1
-        ln.className = "ln"
-        ln.style.cssText = `font:${font};padding-top:${paddingTop};color:var(--muted);`
-        wrap.insertBefore(ln, editor)
-
-        function update() {
-          const st = hl.scrollTop
-          hl.innerHTML = highlight(editor.value)
-          hl.scrollTop = st
-          ln.scrollTop = st
-          linenums()
-        }
-
-        function linenums() {
-          const sections = splitSections(editor.value)
-          const activeIdx = parseHash().slide - 1
-          const from = sections[activeIdx]?.start ?? 0
-          const to = sections[activeIdx + 1]?.start ?? hl.children.length
-          const seps = sections.map((s) => s.start)
-          let html = ""
-          for (let i = 0; i < hl.children.length; i++) {
-            const cls = (i >= from && i < to ? " ln-active" : "") + (seps.indexOf(i) > 0 ? " ln-sep" : "")
-            html += `<div style="height:${hl.children[i].getBoundingClientRect().height}px"${cls ? ` class="${cls.trim()}"` : ""}>${i + 1}</div>`
-          }
-          ln.innerHTML = html
-        }
-
-        editor.addEventListener("input", update)
-        editor.addEventListener("scroll", () => {
-          hl.scrollTop = editor.scrollTop
-          ln.scrollTop = editor.scrollTop
-        })
-        addEventListener("hashchange", linenums)
-        addEventListener("resize", linenums)
-        update()
-      }
-
-      async function split() {
-        async function render() {
-          const sections = splitSections(editor.value)
-          const results = (await Promise.all(sections.map((s) => renderMarkdown(s.md)))).map((h) => h.replace(/(<img\b[^>]*?)(\/?>)\s*\{\.(\w[\w-]*)\}/g, '$1 class="$3"$2'))
-          preview.innerHTML = results.map((h, i) => `<div class="snap"><div class="slide${sections[i].classes ? " " + sections[i].classes : ""}">${h}</div></div>`).join("")
-          preview.sections = sections
-          const idx = parseHash().slide - 1
-          preview.children[idx]?.scrollIntoView({ behavior: "instant" })
-        }
-
-        editor.addEventListener("input", () => render())
-        await render()
-        const mq = matchMedia("(max-width: 1000px)")
-        function applyMobileLayout() {
-          if (!mq.matches) return
-          document.body.classList.remove("lines")
-          document.body.classList.remove("count-words")
-          const portrait = screen.orientation ? screen.orientation.type.startsWith("portrait") : innerWidth < innerHeight
-          if (portrait) {
-            document.body.classList.add("editor")
-            document.body.classList.remove("preview")
-          } else {
-            document.body.classList.remove("editor")
-            document.body.classList.add("preview")
-          }
-        }
-        applyMobileLayout()
-        mq.addEventListener("change", applyMobileLayout)
-        screen.orientation?.addEventListener("change", applyMobileLayout)
-      }
-
-      async function sync() {
-        const getHash = () => parseHash().slide - 1
-
-        function goTo(idx, { slide = true, text = true, force = false } = {}) {
-          setHash(idx + 1)
-          if (slide) {
-            skipScroll = true
-            preview.children[idx]?.scrollIntoView({ behavior: "instant" })
-          }
-          if (text && (force || document.activeElement !== editor)) {
-            const sec = preview.sections[idx]
-            if (!sec) return
-            const hl = document.querySelector(".hl")
-            const ln = document.querySelector(".ln")
-            const line = hl?.children[sec.start]
-            if (!line) return
-            const top = line.getBoundingClientRect().top - hl.getBoundingClientRect().top + hl.scrollTop - 15
-            editor.scrollTop = top
-            if (hl) hl.scrollTop = top
-            if (ln) ln.scrollTop = top
-          }
-        }
-
-        // editor cursor → hash + slide scroll
-        function syncCursor() {
-          const pos = editor.value.substring(0, editor.selectionStart).split("\n").length
-          const idx = preview.sections.findLastIndex((s) => pos >= s.start + 1)
-          goTo(Math.max(0, idx), { text: false })
-        }
-        editor.addEventListener("click", syncCursor)
-        editor.addEventListener("keydown", (e) => {
-          if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") setTimeout(syncCursor)
-        })
-
-        // slide natural scroll → hash + text scroll (no slide scroll to avoid flicker)
-        let skipScroll = false
-        preview.addEventListener("scroll", () => {
-          if (skipScroll) return (skipScroll = false)
-          const idx = Math.round(preview.scrollTop / preview.clientHeight)
-          if (getHash() !== idx) goTo(idx, { slide: false, force: true })
-        })
-
-        // keyboard slide navigation → hash + both scroll
-        addEventListener("keydown", (e) => {
-          if (document.activeElement?.tagName === "TEXTAREA") return
-          const last = preview.children.length - 1
-          if (e.key === "Home" || (e.key === "ArrowUp" && (e.metaKey || e.ctrlKey))) return (e.preventDefault(), goTo(0))
-          if (e.key === "End" || (e.key === "ArrowDown" && (e.metaKey || e.ctrlKey))) return (e.preventDefault(), goTo(last))
-          if (["ArrowDown", "ArrowRight", " ", "PageDown"].includes(e.key)) return (e.preventDefault(), goTo(Math.min(last, getHash() + 1)))
-          if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) return (e.preventDefault(), goTo(Math.max(0, getHash() - 1)))
-        })
-
-        goTo(getHash(), { force: true })
-      }
-
-      async function collab() {
-        const style = document.createElement("style")
-        style.id = "collab-css"
-        style.textContent = `
-          .remote-cursor { position: absolute; width: 2px; pointer-events: none; z-index: 3; border-radius: 1px; }
-          .remote-cursor-label { position: absolute; top: -18px; left: -1px; color: #fff; font: 600 10px/14px monospace; padding: 1px 6px; border-radius: 3px 3px 3px 0; white-space: nowrap; }
-          .remote-selection { position: absolute; pointer-events: none; z-index: 2; opacity: 0.25; }
-          .remote-pointer { position: fixed; pointer-events: none; z-index: 9999; width: 0; height: 0; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.05)) drop-shadow(0 8px 26px rgba(0,0,0,0.06)); isolation: isolate; transition: left 60ms ease-out, top 60ms ease-out; }
-          .remote-pointer svg { width: 16px; height: 16px; position: absolute; top: 0; left: 0; }
-          .remote-pointer-bubble { position: absolute; top: 13px; left: 13px; background: currentColor; border-radius: 9999px; padding: 5px 9px; font: 500 13px/1 system-ui, sans-serif; white-space: nowrap; }
-          .remote-pointer-label { opacity: 0.95; filter: invert() grayscale() brightness(1.3) contrast(9000); mix-blend-mode: luminosity; }
-          @supports (color: oklch(from black l c h)) { .remote-pointer-label { opacity: 1; filter: none; mix-blend-mode: normal; color: oklch(from var(--c) clamp(0, (l / .623 - 1) * -infinity, 1) 0 h) !important; } }
-        `
-        document.head.appendChild(style)
-
-        // --- DOM ---
-        const cursorsEl = document.createElement("div")
-        cursorsEl.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;"
-        ;(editor.closest(".enrich") || editor.parentNode).appendChild(cursorsEl)
-
-        const pointersEl = document.createElement("div")
-        pointersEl.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9998;"
-        document.body.appendChild(pointersEl)
-
-        const mediaEl = document.createElement("div")
-        mediaEl.className = "collab-media"
-        document.body.appendChild(mediaEl)
-
-        // --- Identity ---
-        const identities = [
-          { name: "Yellow", color: "#fd0" },
-          { name: "Pink", color: "#f6e" },
-          { name: "Red", color: "#f34" },
-          { name: "Orange", color: "#fa3" },
-          { name: "Green", color: "#7d0" },
-          { name: "Blue", color: "#39f" },
-          { name: "Cyan", color: "#3df" },
-        ]
-        let user = { name: localStorage.getItem("collab-name"), color: localStorage.getItem("collab-color") }
-        if (!user.name || !identities.find((i) => i.name === user.name)) {
-          user = identities[Math.floor(Math.random() * identities.length)]
-          localStorage.setItem("collab-name", user.name)
-          localStorage.setItem("collab-color", user.color)
-        }
-
-        // --- State ---
-        let Y, ydoc, ytext, awareness, provider
-        let knownValue = editor.value
-        let ready = false
-        const listeners = []
-
-        // --- Diff: simple prefix/suffix match ---
-        function syncToY() {
-          if (!ytext || !ready) return
-          const newVal = editor.value
-          if (newVal === knownValue) return
-          let start = 0
-          while (start < knownValue.length && start < newVal.length && knownValue[start] === newVal[start]) start++
-          let endOld = knownValue.length,
-            endNew = newVal.length
-          while (endOld > start && endNew > start && knownValue[endOld - 1] === newVal[endNew - 1]) {
-            endOld--
-            endNew--
-          }
-          ydoc.transact(() => {
-            if (endOld > start) ytext.delete(start, endOld - start)
-            if (endNew > start) ytext.insert(start, newVal.slice(start, endNew))
-          })
-          knownValue = newVal
-        }
-
-        // --- Caret coordinates (mirror div technique) ---
-        let caretDiv, caretMarker
-        function getCaretCoords(pos) {
-          if (!caretDiv) {
-            caretDiv = document.createElement("div")
-            caretDiv.style.cssText = "position:absolute;visibility:hidden;white-space:pre-wrap;word-wrap:break-word;overflow:hidden;"
-            caretMarker = document.createElement("span")
-            caretMarker.textContent = "\u200b"
-            document.body.appendChild(caretDiv)
-          }
-          const cs = getComputedStyle(editor)
-          for (const p of ["font", "padding", "tabSize", "borderWidth"]) caretDiv.style[p] = cs[p]
-          caretDiv.style.width = editor.clientWidth + "px"
-          caretDiv.textContent = editor.value.substring(0, pos)
-          caretDiv.appendChild(caretMarker)
-          const lineH = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.7
-          return { top: caretMarker.offsetTop - 4, left: caretMarker.offsetLeft, height: lineH, selHeight: lineH }
-        }
-
-        // --- Render remote cursors & selections ---
-        function renderCursors() {
-          if (!awareness || !Y) return
-          const states = awareness.getStates()
-          const resolve = (rel) => Y.createAbsolutePositionFromRelativePosition(JSON.parse(rel), ydoc)
-          let html = ""
-          for (const [id, state] of states) {
-            if (id === awareness.clientID || !state.user || !state.cursor) continue
-            const { name, color } = state.user
-            const head = resolve(state.cursor.head)
-            if (!head) continue
-            const c = getCaretCoords(head.index)
-            const top = c.top - editor.scrollTop
-            html += `<div class="remote-cursor" style="left:${c.left}px;top:${top}px;height:${c.height}px;background:${color}"><div class="remote-cursor-label" style="background:${color}">${esc(name)}</div></div>`
-            const anchor = resolve(state.cursor.anchor)
-            if (anchor && anchor.index !== head.index) {
-              const from = Math.min(anchor.index, head.index),
-                to = Math.max(anchor.index, head.index)
-              const fc = getCaretCoords(from),
-                tc = getCaretCoords(to)
-              const padL = parseFloat(getComputedStyle(editor).paddingLeft) || 0
-              if (fc.top === tc.top) {
-                html += `<div class="remote-selection" style="left:${fc.left}px;top:${fc.top - editor.scrollTop}px;width:${tc.left - fc.left}px;height:${fc.selHeight}px;background:${color}"></div>`
-              } else {
-                for (let y = fc.top; y <= tc.top; y += fc.height) {
-                  const lx = y === fc.top ? fc.left : padL,
-                    rx = y === tc.top ? tc.left : editor.clientWidth
-                  html += `<div class="remote-selection" style="left:${lx}px;top:${y - editor.scrollTop}px;width:${rx - lx}px;height:${fc.selHeight}px;background:${color}"></div>`
-                }
-              }
-            }
-          }
-          cursorsEl.innerHTML = html
-        }
-
-        // --- Render remote mouse pointers ---
-        function renderPointers() {
-          if (!awareness) return
-          let html = ""
-          for (const [id, state] of awareness.getStates()) {
-            if (id === awareness.clientID || !state.user || !state.pointer) continue
-            const { name, color } = state.user
-            const x = state.pointer.rx * innerWidth,
-              y = state.pointer.ry * innerHeight
-            html += `<div class="remote-pointer" style="left:${x}px;top:${y}px;color:${color}"><svg viewBox="0 0 32 32"><path fill="currentColor" d="m.088 1.75 11.25 29.422c.409 1.07 1.908 1.113 2.377.067l5.223-11.653c.13-.288.36-.518.648-.648l11.653-5.223c1.046-.47 1.004-1.968-.067-2.377L1.75.088C.71-.31-.31.71.088 1.75Z"/></svg><div class="remote-pointer-bubble"><span class="remote-pointer-label" style="--c:${color};color:${color}">${esc(name)}</span></div></div>`
-          }
-          pointersEl.innerHTML = html
-        }
-
-        // --- y-webrtc setup ---
-        async function setup() {
-          try {
-            const [yMod, { WebrtcProvider }, { Awareness }] = await Promise.all([import("https://esm.sh/yjs@13"), import("https://esm.sh/y-webrtc@10"), import("https://esm.sh/y-protocols@1/awareness")])
-            Y = yMod
-
-            ydoc = new Y.Doc()
-            ytext = ydoc.getText("markdown")
-            const room = location.host
-
-            awareness = new Awareness(ydoc)
-            awareness.setLocalStateField("user", user)
-
-            provider = new WebrtcProvider(room, ydoc, {
-              signaling: ["wss://relay.vbrajon.workers.dev/signal"],
-              awareness,
-              maxConns: 30,
-              filterBcConns: true,
-            })
-
-            // Seed content: first peer seeds, others get it via WebRTC sync
-            let seeded = false
-            function initContent() {
-              if (seeded) return
-              const peerContent = ytext.toString()
-              if (peerContent) {
-                seeded = ready = true
-                editor.value = knownValue = peerContent
-                editor.dispatchEvent(new Event("input"))
-                return
-              }
-              // Lowest clientID wins for initial seeding
-              const clients = [...awareness.getStates().keys()]
-              if (clients.length > 1 && ydoc.clientID !== Math.min(...clients)) return
-              seeded = ready = true
-              if (editor.value) {
-                ytext.insert(0, editor.value)
-                knownValue = editor.value
-              }
-            }
-
-            provider.on("synced", () => setTimeout(initContent, 200))
-            setTimeout(initContent, 1500)
-
-            // Undo manager
-            const undoManager = new Y.UndoManager(ytext, { trackedOrigins: new Set([null]) })
-            const onKeyUndo = (e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
-                e.preventDefault()
-                undoManager.undo()
-              }
-              if ((e.metaKey || e.ctrlKey) && (e.key === "y" || (e.key === "z" && e.shiftKey))) {
-                e.preventDefault()
-                undoManager.redo()
-              }
-            }
-            addEventListener("keydown", onKeyUndo)
-            listeners.push(() => removeEventListener("keydown", onKeyUndo))
-
-            // Preserve cursor position across remote edits
-            let relStart, relEnd
-            ydoc.on("beforeTransaction", () => {
-              if (!ytext?.length) return
-              relStart = Y.createRelativePositionFromTypeIndex(ytext, Math.min(editor.selectionStart, ytext.length))
-              relEnd = Y.createRelativePositionFromTypeIndex(ytext, Math.min(editor.selectionEnd, ytext.length))
-            })
-
-            // Apply remote changes to editor
-            ytext.observe((_, tx) => {
-              if (tx.local) return
-              if (!seeded) seeded = ready = true
-              editor.value = knownValue = ytext.toString()
-              if (relStart) {
-                const a = Y.createAbsolutePositionFromRelativePosition(relStart, ydoc)
-                if (a) editor.selectionStart = a.index
-              }
-              if (relEnd) {
-                const a = Y.createAbsolutePositionFromRelativePosition(relEnd, ydoc)
-                if (a) editor.selectionEnd = a.index
-              }
-              editor.dispatchEvent(new Event("input"))
-              renderCursors()
-            })
-
-            // Broadcast cursor + pointer via awareness
-            const onSelection = () => {
-              if (!ytext || document.activeElement !== editor) return
-              awareness.setLocalStateField("cursor", {
-                anchor: JSON.stringify(Y.createRelativePositionFromTypeIndex(ytext, editor.selectionStart)),
-                head: JSON.stringify(Y.createRelativePositionFromTypeIndex(ytext, editor.selectionEnd)),
-              })
-            }
-            const onMouseMove = (e) => awareness.setLocalStateField("pointer", { rx: e.clientX / innerWidth, ry: e.clientY / innerHeight })
-            const onMouseLeave = () => awareness.setLocalStateField("pointer", null)
-            addEventListener("selectionchange", onSelection)
-            addEventListener("mousemove", onMouseMove)
-            addEventListener("mouseleave", onMouseLeave)
-            listeners.push(() => removeEventListener("selectionchange", onSelection))
-            listeners.push(() => removeEventListener("mousemove", onMouseMove))
-            listeners.push(() => removeEventListener("mouseleave", onMouseLeave))
-
-            // Re-render on any awareness change + clean up disconnected media peers
-            awareness.on("change", () => {
-              renderCursors()
-              renderPointers()
-              for (const [pid] of mediaConns) {
-                if (!awareness.getStates().has(pid)) {
-                  mediaConns.get(pid)?.close()
-                  mediaConns.delete(pid)
-                  removeRemoteMedia(pid)
-                }
-              }
-              for (const pid of [...remoteTiles.keys()]) {
-                if (!awareness.getStates().has(pid)) removeRemoteMedia(pid)
-                else updateRemoteTileVisual(pid)
-              }
-              updateLocalTileVisual()
-            })
-            editor.addEventListener("scroll", renderCursors)
-            listeners.push(() => editor.removeEventListener("scroll", renderCursors))
-
-            console.log("[collab] WebRTC room:", room)
-            await initMedia()
-          } catch (e) {
-            console.warn("[collab] Not available:", e.message)
-          }
-        }
-
-        function teardown() {
-          stopMedia("collab-mic")
-          stopMedia("collab-cam")
-          stopMedia("collab-screen")
-          stopLocalVoiceMeter()
-          removeLocalTile()
-          destroyAllMediaConns()
-          document.body.classList.remove("collab-mic", "collab-cam", "collab-screen")
-          listeners.forEach((fn) => fn())
-          listeners.length = 0
-          if (provider) {
-            provider.destroy()
-            provider = null
-          }
-          if (ydoc) {
-            ydoc.destroy()
-            ydoc = null
-          }
-          ytext = null
-          awareness = null
-          ready = false
-          cursorsEl.innerHTML = ""
-          pointersEl.innerHTML = ""
-          console.log("[collab] Disconnected")
-        }
-
-        // --- Media sharing via native WebRTC ---
-        const mediaStreams = {}
-        const mediaConns = new Map() // peerId → RTCPeerConnection
-        const remoteTiles = new Map() // peerId → { wrapper, label, videoEl, audioEl, badgeEl }
-        let localTile = null // { wrapper, label, videoEl, badgeEl }
-        let localVoiceCtx = null
-        let localVoiceAnalyser = null
-        let localVoiceSource = null
-        let localVoiceData = null
-        let localVoiceInterval = null
-        const VOICE_LOUD_DB = -35
-        let mediaWs
-        let iceServers = [{ urls: ["stun:stun.cloudflare.com:3478"] }]
-
-        let mediaPingInterval
-        let mediaWsIntentionallyClosed = false
-        let localVoiceLoud = false
-
-        function computeDbFromTimeDomain(floatArray) {
-          let sum = 0
-          for (let i = 0; i < floatArray.length; i++) sum += floatArray[i] * floatArray[i]
-          const rms = Math.sqrt(sum / floatArray.length)
-          if (!rms) return -100
-          return Math.max(-100, Math.min(0, 20 * Math.log10(rms)))
-        }
-
-        function updateLocalVoiceVisual(isLoud) {
-          localVoiceLoud = isLoud
-          const labels = mediaEl.querySelectorAll('.video-wrapper[data-local="1"] .video-label')
-          const badges = mediaEl.querySelectorAll('.video-wrapper[data-local="1"] .audio-badge')
-          labels.forEach((el) => el.classList.toggle("mic-active", isLoud))
-          badges.forEach((el) => el.classList.toggle("mic-active", isLoud))
-        }
-
-        function stopLocalVoiceMeter() {
-          if (localVoiceInterval) {
-            clearInterval(localVoiceInterval)
-            localVoiceInterval = null
-          }
-          localVoiceSource?.disconnect?.()
-          localVoiceAnalyser?.disconnect?.()
-          if (localVoiceCtx?.state !== "closed") localVoiceCtx?.close?.()
-          localVoiceSource = null
-          localVoiceAnalyser = null
-          localVoiceCtx = null
-          localVoiceData = null
-          awareness?.setLocalStateField("voice", null)
-          updateLocalVoiceVisual(false)
-        }
-
-        function startLocalVoiceMeter(stream) {
-          stopLocalVoiceMeter()
-          try {
-            const Ctx = window.AudioContext || window.webkitAudioContext
-            if (!Ctx) return
-            localVoiceCtx = new Ctx()
-            localVoiceCtx.resume().catch(() => {})
-            localVoiceSource = localVoiceCtx.createMediaStreamSource(stream)
-            localVoiceAnalyser = localVoiceCtx.createAnalyser()
-            localVoiceAnalyser.fftSize = 1024
-            localVoiceData = new Float32Array(localVoiceAnalyser.fftSize)
-            localVoiceSource.connect(localVoiceAnalyser)
-            localVoiceInterval = setInterval(() => {
-              if (!localVoiceAnalyser || !awareness) return
-              if (localVoiceCtx?.state !== "running") {
-                localVoiceCtx?.resume?.().catch(() => {})
-                return
-              }
-              localVoiceAnalyser.getFloatTimeDomainData(localVoiceData)
-              const db = computeDbFromTimeDomain(localVoiceData)
-              const loud = db > VOICE_LOUD_DB
-              awareness.setLocalStateField("voice", { db: Math.round(db), loud })
-              updateLocalVoiceVisual(loud)
-            }, 120)
-          } catch {
-            awareness?.setLocalStateField("voice", null)
-          }
-        }
-
-        function renderMediaOrder() {
-          const wrappers = Array.from(mediaEl.querySelectorAll(".video-wrapper"))
-          wrappers.sort((a, b) => Number(a.dataset.peerId ?? Infinity) - Number(b.dataset.peerId ?? Infinity))
-          wrappers.forEach((w) => mediaEl.appendChild(w))
-        }
-
-        function getPeerState(peerId) {
-          return awareness?.getStates().get(peerId) || null
-        }
-
-        function getPeerMedia(peerId) {
-          return getPeerState(peerId)?.media || []
-        }
-
-        function ensureLocalTile() {
-          if (!ydoc) return null
-          if (localTile) return localTile
-
-          const wrapper = document.createElement("div")
-          wrapper.className = "video-wrapper"
-          wrapper.dataset.local = "1"
-          wrapper.dataset.peerId = String(ydoc.clientID)
-
-          const label = document.createElement("div")
-          label.className = "video-label"
-          label.textContent = user.name
-          label.style.backgroundColor = user.color
-          wrapper.appendChild(label)
-
-          localTile = { wrapper, label, videoEl: null, badgeEl: null }
-          mediaEl.appendChild(wrapper)
-          renderMediaOrder()
-          return localTile
-        }
-
-        function removeLocalTile() {
-          if (!localTile) return
-          localTile.videoEl?.pause?.()
-          localTile.wrapper.remove()
-          localTile = null
-        }
-
-        function updateLocalTileVisual() {
-          if (!ydoc) return
-          const hasCam = !!mediaStreams["collab-cam"] || !!mediaStreams["collab-screen"]
-          const hasMic = !!mediaStreams["collab-mic"]
-          if (!hasCam && !hasMic) {
-            removeLocalTile()
-            return
-          }
-
-          const tile = ensureLocalTile()
-          if (!tile) return
-          tile.label.textContent = user.name
-          tile.label.style.backgroundColor = user.color
-
-          if (hasCam) {
-            const source = mediaStreams["collab-screen"] || mediaStreams["collab-cam"]
-            if (!tile.videoEl) {
-              const video = document.createElement("video")
-              video.dataset.media = "collab-local-video"
-              video.className = mediaStreams["collab-screen"] ? "screen-share" : "local-video"
-              video.autoplay = true
-              video.muted = true
-              video.playsInline = true
-              tile.wrapper.insertBefore(video, tile.label)
-              tile.videoEl = video
-            }
-            tile.videoEl.className = mediaStreams["collab-screen"] ? "screen-share" : "local-video"
-            if (tile.videoEl.srcObject !== source) tile.videoEl.srcObject = source
-            tile.videoEl.play().catch(() => {})
-          } else if (tile.videoEl) {
-            tile.videoEl.remove()
-            tile.videoEl = null
-          }
-
-          const showBadge = hasMic && !hasCam
-          if (showBadge && !tile.badgeEl) {
-            const badge = document.createElement("div")
-            badge.className = "audio-badge"
-            badge.textContent = "MIC"
-            badge.style.border = `2px solid ${user.color}`
-            badge.classList.toggle("mic-active", localVoiceLoud)
-            tile.wrapper.insertBefore(badge, tile.label)
-            tile.badgeEl = badge
-          }
-          if (!showBadge && tile.badgeEl) {
-            tile.badgeEl.remove()
-            tile.badgeEl = null
-          }
-
-          tile.label.classList.toggle("mic-active", hasMic && localVoiceLoud)
-          tile.wrapper.classList.toggle("audio-only", showBadge)
-
-          renderMediaOrder()
-        }
-
-        function ensureRemoteTile(peerId) {
-          let tile = remoteTiles.get(peerId)
-          if (tile) return tile
-          const peer = getPeerState(peerId)
-
-          const wrapper = document.createElement("div")
-          wrapper.className = "video-wrapper"
-          wrapper.dataset.remotePeer = String(peerId)
-          wrapper.dataset.peerId = String(peerId)
-
-          const label = document.createElement("div")
-          label.className = "video-label"
-          label.textContent = peer?.user?.name || "Peer"
-          label.style.backgroundColor = peer?.user?.color || "#999"
-          wrapper.appendChild(label)
-
-          mediaEl.appendChild(wrapper)
-          tile = { wrapper, label, videoEl: null, audioEl: null, badgeEl: null }
-          remoteTiles.set(peerId, tile)
-          renderMediaOrder()
-          return tile
-        }
-
-        function ensureAudioBadge(tile, peerId) {
-          if (tile.badgeEl) return tile.badgeEl
-          const badge = document.createElement("div")
-          badge.className = "audio-badge"
-          badge.dataset.remotePeer = String(peerId)
-          badge.textContent = "MIC"
-          badge.style.border = `2px solid ${getPeerState(peerId)?.user?.color || "#999"}`
-          tile.wrapper.insertBefore(badge, tile.label)
-          tile.badgeEl = badge
-          return badge
-        }
-
-        function updateRemoteTileVisual(peerId) {
-          const tile = remoteTiles.get(peerId)
-          if (!tile) return
-          const peer = getPeerState(peerId)
-          const media = getPeerMedia(peerId)
-          const micOn = media.includes("collab-mic")
-          const loud = !!peer?.voice?.loud
-
-          if (peer?.user?.name) tile.label.textContent = peer.user.name
-          if (peer?.user?.color) {
-            tile.label.style.backgroundColor = peer.user.color
-            if (tile.badgeEl) tile.badgeEl.style.borderColor = peer.user.color
-          }
-
-          tile.label.classList.toggle("mic-active", micOn && loud)
-
-          const showBadge = !tile.videoEl && micOn
-          if (showBadge) {
-            ensureAudioBadge(tile, peerId)
-            tile.badgeEl?.classList.toggle("mic-active", loud)
-          } else if (tile.badgeEl) {
-            tile.badgeEl.remove()
-            tile.badgeEl = null
-          }
-          tile.wrapper.classList.toggle("audio-only", showBadge)
-        }
-
-        function removeRemoteMedia(peerId) {
-          const tile = remoteTiles.get(peerId)
-          if (!tile) return
-          tile.audioEl?.pause?.()
-          tile.wrapper.remove()
-          remoteTiles.delete(peerId)
-        }
-
-        function mediaSend(msg) {
-          if (mediaWs?.readyState === 1) mediaWs.send(JSON.stringify({ type: "publish", topic: location.host + "-media", ...msg, from: ydoc.clientID }))
-        }
-
-        function connectMediaWs() {
-          const topic = location.host + "-media"
-          if (mediaWs && mediaWs.readyState <= 1) return
-          mediaWs = new WebSocket("wss://relay.vbrajon.workers.dev/signal")
-          mediaWs.onopen = () => {
-            mediaWs.send(JSON.stringify({ type: "subscribe", topics: [topic] }))
-            console.log("[media] signaling connected, topic:", topic)
-            announceMedia()
-          }
-          mediaWs.onmessage = async (e) => {
-            try {
-              const msg = JSON.parse(e.data)
-              if (msg.type === "pong") return
-              if (msg.topic !== topic || msg.from === ydoc?.clientID) return
-              if (msg.action === "media-close") {
-                const pc = mediaConns.get(msg.from)
-                if (pc) {
-                  pc.close()
-                  mediaConns.delete(msg.from)
-                }
-                removeRemoteMedia(msg.from)
-              }
-              if (msg.action === "media-announce") {
-                console.log("[media] announce from", msg.from, msg.media)
-                if (!mediaConns.has(msg.from)) {
-                  if (ydoc.clientID > msg.from) {
-                    const pc = createPC(msg.from, msg.media || [])
-                    const offer = await pc.createOffer()
-                    await pc.setLocalDescription(offer)
-                    mediaSend({ action: "media-offer", to: msg.from, sdp: offer.sdp })
-                  }
-                  mediaSend({ action: "media-announce", media: Object.keys(mediaStreams) })
-                }
-                updateRemoteTileVisual(msg.from)
-              }
-              if (msg.action === "media-offer" && msg.to === ydoc?.clientID) {
-                const pc = mediaConns.get(msg.from) || createPC(msg.from)
-                await pc.setRemoteDescription({ type: "offer", sdp: msg.sdp })
-                const answer = await pc.createAnswer()
-                await pc.setLocalDescription(answer)
-                mediaSend({ action: "media-answer", to: msg.from, sdp: answer.sdp })
-              }
-              if (msg.action === "media-answer" && msg.to === ydoc?.clientID) {
-                const pc = mediaConns.get(msg.from)
-                if (pc) await pc.setRemoteDescription({ type: "answer", sdp: msg.sdp })
-              }
-              if (msg.action === "media-ice" && msg.to === ydoc?.clientID) {
-                const pc = mediaConns.get(msg.from)
-                if (pc && msg.candidate) await pc.addIceCandidate(msg.candidate).catch(() => {})
-              }
-            } catch (err) {
-              console.warn("[media] signal error:", err)
-            }
-          }
-          mediaWs.onclose = () => {
-            mediaWs = null
-            if (!mediaWsIntentionallyClosed) setTimeout(connectMediaWs, 2000)
-          }
-          mediaWs.onerror = () => {}
-        }
-
-        async function initMedia() {
-          mediaWsIntentionallyClosed = false
-          try {
-            const r = await fetch("https://relay.vbrajon.workers.dev/signal/ice")
-            const d = await r.json()
-            if (d.iceServers) iceServers = d.iceServers
-          } catch {
-            console.log("[media] ICE fetch failed, using STUN fallback")
-          }
-          connectMediaWs()
-          mediaPingInterval = setInterval(() => {
-            if (mediaWs?.readyState === 1) mediaWs.send(JSON.stringify({ type: "ping" }))
-          }, 25000)
-        }
-
-        function announceMedia() {
-          if (!ydoc) return
-          const activeMedia = Object.keys(mediaStreams)
-          awareness?.setLocalStateField("media", activeMedia)
-          if (!activeMedia.length) return
-          mediaWsIntentionallyClosed = false
-          if (!mediaWs || mediaWs.readyState !== 1) {
-            connectMediaWs()
-            return
-          }
-          mediaSend({ action: "media-announce", media: activeMedia })
-        }
-
-        function createPC(peerId, remoteMedia = []) {
-          if (mediaConns.has(peerId)) {
-            mediaConns.get(peerId).close()
-            removeRemoteMedia(peerId)
-          }
-
-          const pc = new RTCPeerConnection({ iceServers })
-          const localKinds = new Map()
-          for (const stream of Object.values(mediaStreams)) {
-            for (const track of stream.getTracks()) {
-              pc.addTrack(track, stream)
-              localKinds.set(track.kind, (localKinds.get(track.kind) || 0) + 1)
-            }
-          }
-          for (const type of remoteMedia) {
-            const kind = type === "collab-mic" ? "audio" : "video"
-            const n = localKinds.get(kind) || 0
-            if (n > 0) localKinds.set(kind, n - 1)
-            else pc.addTransceiver(kind, { direction: "recvonly" })
-          }
-
-          pc.onicecandidate = (e) => {
-            if (e.candidate) mediaSend({ action: "media-ice", to: peerId, candidate: e.candidate.toJSON() })
-          }
-
-          pc.ontrack = (e) => {
-            const stream = e.streams[0] || new MediaStream([e.track])
-            const tile = ensureRemoteTile(peerId)
-
-            if (e.track.kind === "video") {
-              if (tile.videoEl?.srcObject?.id === stream.id) return
-              if (tile.videoEl) tile.videoEl.remove()
-              const video = document.createElement("video")
-              video.dataset.remotePeer = String(peerId)
-              video.srcObject = stream
-              video.autoplay = true
-              video.muted = true
-              video.playsInline = true
-              const peerMedia = getPeerMedia(peerId)
-              if (peerMedia.includes("collab-screen") && !peerMedia.includes("collab-cam")) {
-                video.className = "screen-share"
-              } else {
-                video.onloadedmetadata = () => {
-                  if (video.videoWidth >= 1000) video.className = "screen-share"
-                }
-              }
-              tile.wrapper.insertBefore(video, tile.label)
-              tile.videoEl = video
-              video.play().catch(() => {})
-            }
-
-            if (e.track.kind === "audio") {
-              if (tile.audioEl?.srcObject?.id !== stream.id) {
-                if (tile.audioEl) tile.audioEl.remove()
-                const audio = document.createElement("audio")
-                audio.dataset.remotePeer = String(peerId)
-                audio.srcObject = stream
-                audio.autoplay = true
-                audio.playsInline = true
-                audio.style.display = "none"
-                tile.wrapper.appendChild(audio)
-                tile.audioEl = audio
-                audio.play().catch(() => {})
-              }
-            }
-
-            updateRemoteTileVisual(peerId)
-            renderMediaOrder()
-          }
-
-          pc.onconnectionstatechange = () => {
-            if (["closed", "failed", "disconnected"].includes(pc.connectionState)) {
-              mediaConns.delete(peerId)
-              removeRemoteMedia(peerId)
-            }
-          }
-
-          mediaConns.set(peerId, pc)
-          return pc
-        }
-
-        function destroyAllMediaConns() {
-          for (const [id, pc] of mediaConns) {
-            pc.close()
-            removeRemoteMedia(id)
-          }
-          mediaConns.clear()
-          clearInterval(mediaPingInterval)
-          mediaWsIntentionallyClosed = true
-          if (mediaWs) {
-            mediaWs.close()
-            mediaWs = null
-          }
-          awareness?.setLocalStateField("media", null)
-        }
-
-        let refreshTimeout
-        function refreshMediaConns() {
-          for (const [id, pc] of mediaConns) {
-            mediaSend({ action: "media-close", to: id })
-            pc.close()
-            removeRemoteMedia(id)
-          }
-          mediaConns.clear()
-          clearTimeout(refreshTimeout)
-          refreshTimeout = setTimeout(announceMedia, 300)
-        }
-
-        function stopMedia(type) {
-          if (!mediaStreams[type]) return
-          mediaStreams[type].getTracks().forEach((t) => t.stop())
-          delete mediaStreams[type]
-          if (type === "collab-mic") stopLocalVoiceMeter()
-          updateLocalTileVisual()
-          refreshMediaConns()
-        }
-
-        async function startMedia(type) {
-          try {
-            let stream
-            if (type === "collab-mic") stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-            else if (type === "collab-cam") stream = await navigator.mediaDevices.getUserMedia({ video: true })
-            else if (type === "collab-screen") stream = await navigator.mediaDevices.getDisplayMedia({ video: true })
-            if (!stream) return
-
-            mediaStreams[type] = stream
-            if (type === "collab-mic") startLocalVoiceMeter(stream)
-            updateLocalTileVisual()
-
-            stream.getTracks().forEach((t) => {
-              t.onended = () => {
-                stopMedia(type)
-                document.body.classList.remove(type)
-              }
-            })
-
-            refreshMediaConns()
-          } catch (e) {
-            console.warn(`[collab] ${type} failed:`, e.message)
-            document.body.classList.remove(type)
-          }
-        }
-
-        editor.addEventListener("input", syncToY)
-        if (document.body.classList.contains("collab")) setup()
-        new MutationObserver(() => {
-          const on = document.body.classList.contains("collab")
-          if (on && !ready) setup()
-          if (!on && ready) teardown()
-          for (const type of ["collab-mic", "collab-cam", "collab-screen"]) {
-            const active = document.body.classList.contains(type)
-            if (active && !mediaStreams[type] && on) startMedia(type)
-            if (!active && mediaStreams[type]) stopMedia(type)
-            if (active && !on) {
-              stopMedia(type)
-              document.body.classList.remove(type)
-            }
-          }
-        }).observe(document.body, { attributeFilter: ["class"] })
-
-        // Auto Picture-in-Picture when switching tabs
-        async function enterPiP() {
-          const video = document.querySelector(".collab-media video")
-          if (video && !document.pictureInPictureElement && document.pictureInPictureEnabled) await video.requestPictureInPicture().catch(() => {})
-        }
-        async function exitPiP() {
-          if (document.pictureInPictureElement) await document.exitPictureInPicture().catch(() => {})
-        }
-        document.addEventListener("visibilitychange", () => (document.hidden ? enterPiP() : exitPiP()))
-        document.addEventListener("keydown", (e) => {
-          if (e.shiftKey && e.code === "KeyP") {
-            e.preventDefault()
-            document.pictureInPictureElement ? exitPiP() : enterPiP()
-          }
-        })
-      }
-    </script>
-  </body>
+<html lang="en" data-theme="neoxam">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Slides</title>
+<style>
+  /* Engine: slides are drawn at 1600×900 and scaled to the window. It lays out; everything painted comes from the theme. */
+  * { box-sizing: border-box; }
+  /* The theme paints the ground around the slides, from the engine's measures: --x the slide's centre, --k its scale, and in the overview --z the zoom of a tile, --pad the margin beside the tiles. */
+  /* Taps turn the slides: two quick ones must not zoom the page. */
+  html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; }
+  html { color-scheme: light dark; }
+  body { --x: 50vw; }
+  /* Every slide is laid out, so it can be measured; one shows. */
+  .slide { display: flex; visibility: hidden; position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; transform: scale(var(--k, 1)); flex-direction: column; overflow: hidden; }
+  .slide.on { visibility: visible; }
+  svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  /* Diagrams: the engine places nodes on this grid, then an arrow between each pair, for the theme to draw. */
+  .graph { position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: 1fr; }
+  .wire { position: absolute; translate: -50% -50%; pointer-events: none; }
+  /* A peer's pointer is a dot on the slide, in a colour of its own. */
+  .pointer { position: absolute; z-index: 2; width: 16px; height: 16px; margin: -8px; border-radius: 50%; pointer-events: none; }
+
+  /* Presenter controls, shown only while the pointer is near the bottom left corner of the slide's side */
+  #ctl { color-scheme: dark; position: fixed; left: 16px; bottom: 16px; z-index: 10; display: flex; gap: 2px; padding: 4px; border-radius: 10px; background: #16161ccc; backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #ctl.near { opacity: 1; pointer-events: auto; }
+  #ctl button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 7px; background: none; color: #e6e6e6; cursor: pointer; }
+  #ctl button:hover { background: #ffffff1f; }
+  #ctl svg { width: 18px; height: 18px; }
+  body.overview #ctl [data-key=o], body.source #ctl [data-key=s] { color: var(--accent); }
+
+  /* Modes, from the keyboard, the buttons or the hash: the source beside the slide, every slide at once */
+  #src { display: none; }
+  body.source #src { display: block; position: fixed; top: 0; left: 0; bottom: 0; width: 42%; overflow: auto; background: light-dark(#fff, #0a0a0a); color: light-dark(#0a0a0a, #fafafa); font: 14px/22px var(--mono); white-space: pre-wrap; --diffs-font-family: var(--mono); --diffs-font-size: 14px; --diffs-line-height: 22px; }
+  #src:not(:has(diffs-container)) { padding: 48px; }
+  /* A phone held upright shows the slide a quarter turned, over a bare ground. */
+  body.turned .slide { rotate: 90deg; }
+  body.turned dialog { inset: 50% auto auto 50%; width: max-content; max-width: 90vh; max-height: 90vw; margin: 0; translate: -50% -50%; rotate: 90deg; }
+  body.source { --x: 71vw; }
+  body.source .slide { left: 71%; }
+  body.source #ctl { left: calc(42% + 16px); }
+  body.overview { display: grid; grid-template-columns: repeat(var(--per), 1fr); gap: 24px; padding: 24px var(--pad); overflow-y: auto; scroll-padding: 24px; }
+  body.overview .slide { visibility: visible; position: relative; left: auto; top: auto; margin: 0; transform: none; zoom: var(--z); cursor: pointer; }
+  /* In the overview and beside the source a slide wears its number. A slide edited in this browser is marked on the slide alone too: a click there offers to save or drop. */
+  .tag { display: none; position: absolute; top: 0; left: 0; z-index: 1; }
+  body:is(.overview, .source) .tag { display: flex; }
+  body.flat .tag { display: none; }
+  body:not(.overview, .source, .flat) .tag.edited { display: flex; }
+  .tag.edited { cursor: pointer; }
+  /* Ctrl+S asks for a format, ? lists the keys; a note says what a shortcut did. */
+  dialog { padding: 0; border: 1px solid var(--rule); outline: 0; border-radius: var(--r-m); background: var(--surface); color: var(--text); font: 15px/1.5 var(--sans); }
+  dialog::backdrop { background: #0006; }
+  /* The help: what a deck is on a panel, the keys beside it. */
+  #help[open] { display: grid; grid-template-columns: 360px auto; overflow: hidden; }
+  #help section { display: flex; flex-direction: column; gap: 14px; padding: 36px; border-right: 1px solid var(--rule); background: var(--cell); }
+  #help h1 { margin: 0 0 10px; font: 600 var(--t-xl)/1.05 var(--display); letter-spacing: -.02em; color: var(--muted); }
+  #help h1 i { font-style: normal; color: var(--accent); }
+  /* Three lines of markdown, the logo's chevron, the slide they make: title, panel, cell, progress. */
+  #help pre { margin: 0; padding: 14px 16px; border: 1px solid var(--rule); border-radius: var(--r-s); background: var(--surface); color: var(--muted); font: 13px/1.6 var(--mono); }
+  #help pre b { color: var(--text); font-weight: 500; }
+  #help pre u { color: var(--accent); text-decoration: none; }
+  #help hr { width: 10px; height: 14px; margin: 0 auto; border: 0; rotate: 90deg; background: var(--muted); mask: var(--chevron); }
+  #help figure { display: grid; grid-template: 22px 1fr 12px / 1fr 2fr; gap: 1px; height: 96px; margin: 0; border: 1px solid var(--rule); border-radius: var(--r-s); background: var(--rule); overflow: hidden; }
+  #help figure i { background: var(--surface); }
+  #help figure i:first-child, #help figure i:last-child { grid-column: 1 / -1; }
+  #help figure i:nth-child(2) { background: linear-gradient(var(--cell) 0 0), var(--surface); }
+  #help figure i:last-child { background: linear-gradient(90deg, var(--accent) 40%, var(--surface) 0); }
+  @media (pointer: coarse) { #help section { gap: 10px; padding: 24px; } #help dl { padding: 24px; } }
+  #help dl { display: grid; grid-template-columns: auto auto; align-content: center; align-items: center; gap: 14px 32px; margin: 0; padding: 36px; }
+  #help dt { display: flex; gap: 4px; }
+  #help kbd { min-width: 30px; padding: 6px 9px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: var(--r-xs); background: var(--cell); font: 500 13px/1 var(--mono); text-align: center; white-space: nowrap; }
+  #help dd { margin: 0; color: var(--muted); }
+  #save form { display: flex; gap: 2px; padding: 4px; }
+  #save button { padding: 10px 16px; border: 0; border-radius: var(--r-s); background: none; color: inherit; font: 14px/1 var(--mono); cursor: pointer; }
+  #save button:is(:hover, :focus-visible) { outline: 0; background: var(--cell); }
+  #note { position: fixed; left: 50%; bottom: 16px; z-index: 10; translate: -50%; padding: 8px 14px; border-radius: 10px; background: #16161ccc; color: #e6e6e6; font: 13px/1 ui-monospace, Menlo, monospace; opacity: 0; pointer-events: none; }
+  /* For the PDF every slide lies flat, at its own size, to be drawn. */
+  body.flat { display: block; height: auto; padding: 0; overflow: visible; }
+  body.flat .slide { visibility: visible; position: relative; left: 0; top: 0; margin: 0; transform: none; zoom: 1; outline: 0; }
+</style>
+</head>
+<body>
+<svg id="icons" width="0" height="0" style="position:absolute">
+</svg>
+<script type="module">
+// A deck is a markdown file: index.html reads index.md, index.html?name reads name.md next to this page, or name/name.md, a folder of its own that holds its images too. Plain markdown; a block opening on a tag is HTML, kept as is.
+// Its look is a theme: the folder theme/<name>/, named by `data-theme` on <html>, holding <name>.css, its files and favicon.svg, the page's icon.
+// The theme paints what the engine lays out: the slide and its blocks, the ground around it, `.logo`, `.tag`, `.wire`.
+// It declares the tokens the engine's own panels use: --surface, --cell, --rule, --text, --muted, --accent, --sans, --mono, --display, --t-xl, --r-xs, --r-s, --r-m, --chevron.
+// It sets --voices, how many voices its chapters take in turn, and on `.body` --fit, the text size in px.
+// `# Title` opens a section slide, its paragraph the second line; the first one is the cover.
+// `## Kicker` opens a content slide. `##.class Kicker` adds classes: timeline, inverse.
+// `##.agenda Agenda` fills its slide with every `#` section but the cover and the closing slide, each a link.
+// An HTML block is a line opening on a tag, up to its closing tag at the start of a line, blank lines included: a visual, with the theme's classes and variables.
+// A `#` slide with a title only is a statement in big letters.
+// A `# ![alt](file)` heading is a slide the image fills; so is a `#` heading of HTML, `# <iframe …></iframe>` or `# <svg>` and the lines after it. Blocks: `### ` title (`###.class ` for the theme to style its cell), paragraph, `- `/`1. ` list (`- [x] ` checks), `| ` table, `> ` quote, `_text_` aside, ``` code (words after the language are its caption), `![]()` image, HTML, `:name:` icon.
+// A list whose items all open on a lone `**Title**` line, `:name: **Title**` with an icon, is a card list:
+// numbered steps with arrows when ordered, a grid of boxes when unordered.
+// A line of ids joined by →, `1 → 2 → 3`, is a path. A numbered item is the node of its number, a dash item the node of the word it opens on; a bare id is its own label.
+// A node's column is its longest path from a start, its rows the paths it is on; a node on one path only stretches to the column before its next node.
+// Code, images, tables and card lists are visuals. Text and visuals: side by side, in the order the slide opens on, text left unless a visual comes first. Text alone with several `###`: one column each.
+// An aside closing a slide is its footnote.
+// A page saved on its own carries its deck and its theme; otherwise both are fetched.
+// Every page open on a deck is on one channel, all the time: the slide, the scheme, the markdown and each pointer go to all, through a relay that keeps nothing.
+// A page in the overview or beside the source moves alone; when it leaves the view, its slide becomes everyone's.
+const carried = JSON.parse(document.getElementById("deck")?.textContent ?? null);
+const deck = carried?.deck ?? (location.search.slice(1) || "index"), store = `slides:${deck}`;
+// Image paths start from the deck's folder. The file is asked for again each time: a copy the browser kept would hide a deck that moved or changed.
+const flat = !carried && await fetch(`${deck}.md`, { cache: "no-cache" });
+const home = new URL(carried || flat.ok ? "." : `${deck}/`, location);
+const disk = carried?.md ?? await (flat.ok ? flat : await fetch(`${home}${deck}.md`, { cache: "no-cache" })).text();
+// What is typed in the source panel stays in this browser until the file it started from changes.
+const draft = JSON.parse(localStorage.getItem(store));
+let md = draft?.base === disk ? draft.text : disk;
+const keep = () => {
+  md === disk ? localStorage.removeItem(store) : localStorage.setItem(store, JSON.stringify({ base: disk, text: md }));
+  // The page is named after the deck's cover.
+  document.title = `${md === disk ? "" : "● "}${md.match(/^#(?:\.\S+)? +(.*)$/m)?.[1].replace(/[*_`]/g, "") ?? deck}`;
+};
+const name = document.documentElement.dataset.theme, sheetUrl = `theme/${name}/${name}.css`, favicon = `theme/${name}/favicon.svg`;
+if (!carried) {
+  document.head.insertAdjacentHTML("beforeend", `<link rel="icon" href="${favicon}">`);
+  const theme = document.head.appendChild(Object.assign(document.createElement("link"), { rel: "stylesheet", href: sheetUrl }));
+  await new Promise(resolve => theme.onload = resolve);
+}
+const voices = +getComputedStyle(document.documentElement).getPropertyValue("--voices");
+// Text is measured once the theme and the fonts it declares are there.
+await Promise.allSettled([...document.fonts].map(f => f.load()));
+// Libraries come from esm.sh when they are needed. Pierre renders code and the source panel; without network, code stays plain text.
+const pierre = import("https://esm.sh/@pierre/diffs@1.7.2/es2022/diffs.bundle.mjs").catch(() => {});
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// `[text](#Title)` links to the slide with that title, so links survive reordering; any other href is kept.
+const href = h => h.startsWith("#") && isNaN(h.slice(1)) ? `#${slides.findIndex(s => s.title === h.slice(1)) + 1}` : h;
+const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|\W)_(.+?)_(?!\w)/g, "$1<i>$2</i>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, t, h) => `<a href="${href(h)}">${t}</a>`);
+const logo = `<i class="logo"></i>`;
+// Icons are Lucide's, by their name there: each is fetched the first time it is used and kept as a symbol.
+const fetched = new Set();
+const icon = (name, cls = "") => {
+  if (!name) return "";
+  if (!fetched.has(name)) {
+    fetched.add(name);
+    fetch(`https://unpkg.com/lucide-static@1.88.0/icons/${name}.svg`).then(r => r.ok ? r.text() : "").then(svg => icons.insertAdjacentHTML("beforeend", svg.replace(/^[^]*?<svg[^>]*>/, `<symbol id="i-${name}" viewBox="0 0 24 24">`).replace("</svg>", "</symbol>")));
+  }
+  return `<svg class="icon i-${name} ${cls}"><use href="#i-${name}"/></svg>`;
+};
+// `:name: text` opening a `###` title or a list item puts the icon before the text.
+const lead = s => s.replace(/^:([\w-]+): /, (_, name) => icon(name, "lead"));
+// A file named in HTML starts from the deck's folder, as an image's does.
+const local = html => html.replace(/\b(src|poster)="([^"]+)"/g, (_, attr, file) => `${attr}="${new URL(file, home)}"`);
+const card = /^(?::([\w-]+): )?\*\*([^*]+)\*\*$/;
+
+const block = ls => {
+  const t = ls.join("\n");
+  if (t.startsWith("```")) {
+    const [lang, ...caption] = ls[0].slice(3).split(" ");
+    return ["visual", `<figure class="code" data-lang="${esc(lang || "text")}">${caption.length ? `<figcaption>${icon("file-code")}${esc(caption.join(" "))}</figcaption>` : ""}<pre>${esc(ls.slice(1, -1).join("\n"))}</pre></figure>`];
+  }
+  const h3 = t.match(/^###(\.\S+)? (.*)$/s);
+  if (h3) return ["text", `<h3${h3[1] ? ` class="${h3[1].slice(1).replace(/\./g, " ")}"` : ""}>${lead(inline(h3[2]))}</h3>`];
+  if (/^:[\w-]+:$/.test(t)) return ["text", icon(t.slice(1, -1))];
+  if (t.startsWith("![")) return ["visual", t.replace(/!\[(.*?)\]\((.*?)\)/g, (_, alt, src) => `<img src="${new URL(src, home)}" alt="${esc(alt)}">`)];
+  if (/^<[a-z][^]*>$/i.test(t)) return ["visual", local(t)];
+  if (t.startsWith("| ")) {
+    const cells = (row, tag) => row.replace(/^\||\|$/g, "").split("|").map(c => `<${tag}>${inline(c.trim())}</${tag}>`).join("");
+    return ["visual", `<table><tr>${cells(ls[0], "th")}</tr>${ls.slice(2).map(r => `<tr>${cells(r, "td")}</tr>`).join("")}</table>`];
+  }
+  if (t.startsWith("> ")) return ["text", `<blockquote>${inline(ls.map(l => l.replace(/^> ?/, "")).join(" "))}</blockquote>`];
+  if (/^_[^\n]*_$/.test(t)) return ["aside", `<p class="aside">${inline(t.slice(1, -1))}</p>`];
+  const bullet = t.match(/^(-|\d+\.) /)?.[1];
+  if (!bullet) return ["text", `<p>${inline(ls.join(" "))}</p>`];
+  const items = t.split(/^(?:-|\d+\.) /m).slice(1).map(i => i.trimEnd().split("\n").map(l => l.trim()));
+  if (!items.every(([first]) => card.test(first))) {
+    const tag = bullet === "-" ? "ul" : "ol";
+    return ["text", `<${tag}>${items.map(i => {
+      const t = i.join(" "), check = t.match(/^\[([ x])\] (.*)$/);
+      return check ? `<li class="check${check[1] === "x" ? " done" : ""}">${inline(check[2])}</li>` : `<li>${lead(inline(t))}</li>`;
+    }).join("")}</${tag}>`];
+  }
+  const cards = items.map(([first, ...lines]) => {
+    const [, name, title] = first.match(card);
+    return `<li>${icon(name)}<b>${inline(title)}</b>${lines.map(l => `<span>${inline(l)}</span>`).join("")}</li>`;
+  });
+  const cls = bullet === "-" ? "boxes" : "steps";
+  return ["visual", `<ul class="${cls}" style="--n:${Math.min(items.length, 4)}">${cards.join("")}</ul>`];
+};
+
+// Blocks are separated by blank lines; a code block runs to its closing fence.
+const blocks = ls => {
+  const out = [];
+  for (let i = 0; i < ls.length; ) {
+    if (!ls[i].trim()) { i++; continue; }
+    const s = i;
+    if (ls[i].startsWith("```")) { do i++; while (i < ls.length && !ls[i].startsWith("```")); i++; }
+    else {
+      while (i < ls.length && ls[i].trim()) i++;
+      const tag = ls[s].match(/^<([a-z][\w-]*)/i)?.[1];
+      if (tag && !ls[s].includes(`</${tag}>`)) i = Math.max(i, ls.findIndex((l, k) => k > s && l.startsWith(`</${tag}>`)) + 1);
+    }
+    out.push(block(ls.slice(s, i)));
+  }
+  return out;
+};
+
+
+// Diagram: returns the slide's lines without its paths and nodes, and the diagram's HTML.
+const path = /^[\w-]+(?:\s*→\s*[\w-]+)+$/;
+const graph = lines => {
+  const paths = lines.filter(l => path.test(l.trim())).map(l => l.trim().split(/\s*→\s*/));
+  if (!paths.length) return [lines, ""];
+  const ids = [...new Set(paths.flat())], nodes = {}, rest = [];
+  let node = null;
+  for (const l of lines) {
+    const m = l.match(/^(?:- ([\w-]+)|(\d+)\.) (.*)$/);
+    if (ids.includes(m?.[1] ?? m?.[2])) node = nodes[m[1] ?? m[2]] = { num: m[2], first: m[3], lines: [] };
+    else if (node && /^\s+\S/.test(l)) node.lines.push(l.trim());
+    else if (!path.test(l.trim())) { node = null; rest.push(l); }
+  }
+  const rank = Object.fromEntries(ids.map(id => [id, 0])), cell = {};
+  for (const _ of ids) for (const p of paths) for (let i = 1; i < p.length; i++) rank[p[i]] = Math.max(rank[p[i]], rank[p[i - 1]] + 1);
+  paths.forEach((p, r) => p.forEach((id, i) => {
+    const c = cell[id] ??= { r0: r, r1: r, c1: rank[id] };
+    c.r1 = r;
+    c.c1 = Math.max(c.c1, i + 1 < p.length ? rank[p[i + 1]] - 1 : rank[id]);
+  }));
+  const html = ids.map(id => {
+    const n = nodes[id] ?? { first: id, lines: [] }, c = cell[id], m = n.first.match(card);
+    return `<div class="node" data-id="${id}"${n.num ? ` data-n="${n.num.padStart(2, "0")}"` : ""} style="grid-area: ${c.r0 + 1} / ${rank[id] + 1} / ${c.r1 + 2} / ${(c.r0 === c.r1 ? c.c1 : rank[id]) + 2}">${m ? `${icon(m[1])}<b>${inline(m[2])}</b>` : inline(n.first)}${n.lines.map(l => `<span>${inline(l)}</span>`).join("")}</div>`;
+  });
+  return [rest, `<div class="graph" style="--cols: ${Math.max(...Object.values(rank)) + 1}; --rows: ${paths.length}" data-paths="${esc(JSON.stringify(paths)).replace(/"/g, "&quot;")}">${html.join("")}</div>`];
+};
+// Arrows need the laid-out grid, so they are placed when the slide shows: one per pair of nodes, in the middle of the gap between them and of the height they share.
+const draw = g => {
+  const box = id => { const e = g.querySelector(`[data-id="${id}"]`); return { left: e.offsetLeft, right: e.offsetLeft + e.offsetWidth, top: e.offsetTop, bottom: e.offsetTop + e.offsetHeight }; };
+  const pairs = new Set(JSON.parse(g.dataset.paths).flatMap(p => p.slice(1).map((id, i) => `${p[i]} ${id}`)));
+  g.querySelectorAll(".wire").forEach(w => w.remove());
+  for (const pair of pairs) {
+    const [a, b] = pair.split(" ").map(box);
+    g.insertAdjacentHTML("beforeend", `<i class="wire" style="left: ${(a.right + b.left) / 2}px; top: ${(Math.max(a.top, b.top) + Math.min(a.bottom, b.bottom)) / 2}px"></i>`);
+  }
+};
+
+const render = (s, n) => {
+  const tag = `<span class="tag${filed.has(s.text) ? "" : " edited"}">${String(n + 1).padStart(2, "0")}</span>`;
+  const end = `${tag}${logo}<span class="num">${String(n + 1).padStart(2, "0")}<small> / ${String(slides.length).padStart(2, "0")}</small></span>`;
+  // Every slide knows how far into the deck it is, for the theme to draw.
+  const far = `style="--progress: ${(n + 1) / slides.length}"`;
+  if (s.image) return `<section class="slide ${s.cls}" data-type="image" ${far}>${s.image[2] ? `<img src="${new URL(s.image[2], home)}" alt="${esc(s.image[1])}">` : local([s.title, ...s.lines].join("\n"))}${tag}</section>`;
+  const [lines, diagram] = graph(s.lines);
+  const parts = blocks(lines);
+  const foot = parts.at(-1)?.[0] === "aside" ? parts.pop()[1] : "";
+  if (diagram) parts.push(["visual", diagram]);
+  const html = kind => parts.filter(([k]) => (k === "visual") === (kind === "visual")).map(([, h]) => h);
+  // A section slide links every chapter, this one marked current, then reads "02 / 04".
+  const k = chapters.indexOf(s) + 1, pad = i => String(i).padStart(2, "0");
+  const nav = k ? `<nav class="chapters">${chapters.map((c, j) => `<a href="#${slides.indexOf(c) + 1}" title="${esc(c.title)}"${j + 1 === k ? ` aria-current="step"` : ""}></a>`).join("")}<span>${pad(k)} / ${pad(chapters.length)}</span></nav>` : "";
+  if (s.level === 1) return `<section class="slide center ${n ? k ? "section" : "closing" : "cover"} ${s.cls}" data-type="${n ? k ? "section" : "closing" : "cover"}" ${far}><h1>${inline(s.title)}</h1>${html("text").join("")}${html("visual").join("")}${nav}${foot}${end}</section>`;
+  const named = ["agenda", "timeline"].find(c => s.cls.split(" ").includes(c));
+  const text = [...html("text"), ...(named === "agenda" ? [agenda] : [])], visual = html("visual");
+  const cols = text.filter(h => h.startsWith("<h3")).length, cards = visual.join("").match(/<ul class="(steps|boxes)"/)?.[1];
+  // The type names the layout the content picked, for the theme to style.
+  let body, type;
+  if (text.length && visual.length) {
+    type = cards === "steps" ? "text-steps" : "text-visual";
+    const cells = [`<div class="text">${text.join("")}</div>`, `<div class="visual">${visual.join("")}</div>`];
+    body = `<div class="body split">${(parts[0][0] === "visual" ? cells.reverse() : cells).join("")}</div>`;
+  } else if (cols > 1) {
+    type = cols > 2 ? "three-columns" : "two-columns";
+    // Two columns of unlike content, text beside a list: the text takes a third, unless the slide says.
+    const divs = text.join("").split(/(?=<h3[ >])/), [a, b] = divs.map(c => /<[uo]l>/.test(c));
+    if (cols === 2 && a !== b && !/\bc(33|66)\b/.test(s.cls)) s.cls += a ? " c66" : " c33";
+    body = `<div class="body cols">${divs.map(c => `<div>${c}</div>`).join("")}</div>`;
+  } else {
+    type = cards ?? (visual.length ? "text-visual" : "one-column");
+    body = `<div class="body full">${[...text, ...visual].join("")}</div>`;
+  }
+  return `<section class="slide ${s.cls}" data-type="${named ?? (diagram ? "paths" : type)}" ${far}><h2>${inline(s.title)}</h2>${body}${foot}${end}</section>`;
+};
+
+// The deck is read again whenever its markdown changes. A slide knows the line it starts on, for the source panel,
+// and its own markdown: a slide whose markdown is not in the file was edited here.
+let slides, chapters, agenda;
+const cut = text => {
+  const slides = [], lines = text.split("\n");
+  let fence = false;
+  lines.forEach((line, n) => {
+    if (line.startsWith("```")) fence = !fence;
+    const m = !fence && line.match(/^(#{1,2})(\.\S+)?\s+(.*)$/);
+    // A `#` heading that is only an image, or that opens on a tag, is a slide filled by it.
+    if (m) slides.push({ line: n + 1, level: m[1].length, cls: (m[2] ?? "").replace(/\./g, " "), title: m[3], image: m[3].match(/^!\[(.*?)\]\((.*?)\)$/) ?? m[3].match(/^<[a-z]/i), lines: [] });
+    else slides.at(-1)?.lines.push(line);
+  });
+  slides.forEach((s, i) => s.text = lines.slice(s.line - 1, slides[i + 1]?.line - 1 || undefined).join("\n"));
+  return slides;
+};
+const filed = new Set(cut(disk).map(s => s.text));
+const parse = () => {
+  slides = cut(md);
+  // Chapters are the `#` slides but the cover and the closing slide.
+  chapters = slides.filter((s, i) => s.level === 1 && !s.image && i && i < slides.length - 1);
+  // A chapter has a voice, as many in turn as the theme has, and its slides speak in it; the closing slide keeps the last chapter's.
+  let voice = 1;
+  slides.forEach(s => {
+    if (chapters.includes(s)) voice = chapters.indexOf(s) % voices + 1;
+    s.cls += ` voice-${voice}`;
+  });
+  agenda = `<ol class="agenda">${chapters.map(s => `<li><a href="#${slides.indexOf(s) + 1}">${inline(s.title)}</a></li>`).join("")}</ol>`;
+};
+const touch = matchMedia("(pointer: coarse)").matches;
+// What a newcomer needs, shown once per browser and again on `?`.
+// A Mac names the command key Cmd, the others Ctrl.
+const mod = /Mac/.test(navigator.platform) ? "Cmd" : "Ctrl";
+const keys = touch ? [["Tap\u00a0ahead", "Next slide"], ["Tap\u00a0behind", "Previous slide"]] : [["← →", "Previous slide, next slide"], ["o", "Every slide at once"], ["s", "The source, to edit"], ["d", "The other scheme"], ["f", "Full screen"], [`${mod} S`, "Save as .md, .html or .pdf"], [`${mod} C`, "Copy the markdown"], ["?", "This help"], ["Esc", "Back to the slide"]];
+const controls = [["ArrowLeft", "chevron-left", "Previous"], ["ArrowRight", "chevron-right", "Next"], ["o", "layout-grid", "Overview (o)"], ["s", "code", "Source (s)"]];
+document.body.insertAdjacentHTML("beforeend", `<div id="src"></div><nav id="ctl">${controls.map(([key, name, title]) => `<button data-key="${key}" title="${title}">${icon(name)}</button>`).join("")}</nav><dialog id="save"><form method="dialog">${["md", "html", "pdf"].map(f => `<button value="${f}">.${f}</button>`).join("")}<button value="drop">Drop the draft</button></form></dialog><dialog id="help" closedby="any"><section><h1>Markdown in, <i>slides</i> out.</h1><pre><u>##</u> <b>Title</b>\n<u>###</u> <b>Block</b>\n<u>-</u> an item</pre><hr><figure><i></i><i></i><i></i><i></i></figure></section><dl>${keys.map(([key, does]) => `<dt>${key.split(" ").map(k => `<kbd>${k}</kbd>`).join("")}</dt><dd>${does}</dd>`).join("")}</dl></dialog><output id="note"></output>`);
+
+// One slide at a time; ←, →, space, Page Up, Page Down, Home or End move. `o` opens the overview, where ↑ and ↓ move by a row and Enter opens the slide, `s` the source, one replacing the other; Escape leaves both. `?` lists the keys, `f` or Ctrl/Cmd+Enter fills the screen.
+// A phone has neither view: a tap on the half the deck reads towards goes on, on the other half goes back.
+// A deck takes the system's scheme, and a `##.inverse` slide the other one. `d` flips every slide, as `.inverse` in the URL; `.dark` and `.light` there force one scheme on all, and `d` then swaps them.
+// The URL hash keeps the slide, the view and the scheme, as in #12.source.inverse.
+const system = matchMedia("(prefers-color-scheme: dark)"), views = touch ? [] : ["source", "overview"], schemes = ["dark", "light", "inverse"], cl = document.body.classList, scheme = dark => dark ? "dark" : "light";
+let sections = [], drawn = [], files = [], at = 1, per = 4, panel, editor, editing;
+const viewing = () => views.some(v => cl.contains(v));
+// A slide's text is as large as fits, from the theme's `--fit` px down; the arrows of its diagrams follow.
+// Code scrolls in a box of its own, so its longest line has to fit too.
+const measure = slide => {
+  const body = slide.querySelector(".body");
+  if (!body) return;
+  const columns = [...body.querySelectorAll(":scope > .text, :scope > .visual, :scope.cols > div")];
+  const coded = cell => [...cell.querySelectorAll("diffs-container")].every(c => { const code = c.shadowRoot.querySelector("[data-code]"); return code.scrollWidth <= code.clientWidth; });
+  // A column is judged by its blocks against the body, not by its scroll size: a column may grow with its content, and the theme's art bleeds out of it on purpose.
+  const holds = cell => {
+    const box = body.getBoundingClientRect(), pad = parseFloat(getComputedStyle(cell).paddingBottom) * box.height / body.offsetHeight;
+    return [...cell.children].every(c => { const r = c.getBoundingClientRect(); return r.bottom + pad <= box.bottom + .5 && r.right <= box.right + .5; }) && coded(cell);
+  };
+  const fits = () => body.scrollHeight <= body.clientHeight && body.scrollWidth <= body.clientWidth && coded(body);
+  const fit = parseFloat(getComputedStyle(body).getPropertyValue("--fit"));
+  const shrink = (cell, done) => {
+    for (let px = fit; px > 12; px--) {
+      cell.style.fontSize = `${px}px`;
+      if (done(cell)) break;
+    }
+  };
+  // A column that holds too much shrinks alone; a body that still overflows shrinks whole.
+  body.style.fontSize = `${fit}px`;
+  columns.forEach(cell => shrink(cell, holds));
+  if (!fits()) {
+    columns.forEach(cell => cell.style.fontSize = "");
+    shrink(body, fits);
+  }
+  slide.querySelectorAll(".graph").forEach(draw);
+};
+// Code blocks are Pierre files: highlighted for their language, numbered, in Pierre's light theme on a light slide and its dark one on a dark slide.
+const look = { theme: { dark: "pierre-dark", light: "pierre-light" }, disableFileHeader: true };
+const code = async slide => {
+  const lib = await pierre;
+  if (!lib || !slide.isConnected) return;
+  for (const figure of slide.querySelectorAll(".code")) {
+    // Pierre draws a file in its own time: the slide is measured again each time it has.
+    const pre = figure.querySelector("pre"), file = new lib.File({ ...look, themeType: scheme(slide.classList.contains("dark")), onPostRender: () => measure(slide) });
+    file.render({ file: { name: figure.dataset.lang, lang: figure.dataset.lang, contents: pre.textContent }, containerWrapper: figure });
+    pre.remove();
+    files.push([slide, file]);
+  }
+};
+// Only the slides whose markup changed are drawn again: typing redraws a slide, not the deck.
+const build = async () => {
+  parse();
+  const fresh = [];
+  slides.map(render).forEach((html, i) => {
+    if (drawn[i] === html) return;
+    const slide = Object.assign(document.createElement("template"), { innerHTML: html }).content.firstElementChild;
+    sections[i] ? sections[i].replaceWith(slide) : src.before(slide);
+    sections[i] = slide;
+    drawn[i] = html;
+    fresh.push(slide);
+  });
+  sections.splice(slides.length).forEach(s => s.remove());
+  drawn.length = slides.length;
+  await Promise.all(fresh.map(async slide => {
+    await Promise.allSettled([...slide.querySelectorAll("img")].map(i => i.decode()));
+    measure(slide);
+    if (slide.querySelector(".code")) code(slide);
+  }));
+};
+// Source mode shrinks the slide into the right 58% of the window; a phone held upright turns it a quarter to fill the screen.
+const fit = () => {
+  const width = cl.contains("source") ? innerWidth * .58 * .92 : innerWidth, turned = cl.toggle("turned", touch && innerHeight > innerWidth);
+  document.documentElement.style.setProperty("--k", turned ? Math.min(innerHeight / 1600, innerWidth / 900) : Math.min(width / 1600, innerHeight / 900));
+  // The overview is a square of slides: 2 a row up to 4 slides, 3 up to 9, then 4. A deck that fits its square shows whole, centred; a longer one scrolls.
+  per = Math.min(Math.max(Math.ceil(Math.sqrt(sections.length)), 2), 4);
+  const rows = Math.ceil(sections.length / per), wide = document.body.clientWidth;
+  const tile = Math.min((wide - 24 * (per + 1)) / per, rows > per ? Infinity : (innerHeight - 24 * (rows + 1)) / rows * 16 / 9);
+  document.documentElement.style.setProperty("--per", per);
+  document.documentElement.style.setProperty("--z", tile / 1600);
+  document.documentElement.style.setProperty("--pad", `${(wide - per * tile - 24 * (per - 1)) / 2}px`);
+};
+// The source panel is the deck's markdown in Pierre's editor, numbered like the file. Typing redraws the slides,
+// the slide follows the caret, and the panel follows the slide.
+const follow = () => {
+  const i = slides.findLastIndex(s => s.line <= editor?.getViewState().selections?.[0]?.start.line + 1) + 1;
+  if (i && i !== at) show(i, false);
+};
+const edit = () => editing ??= (async () => {
+  const lib = await pierre;
+  if (!lib) return;
+  const { Editor } = await import("https://esm.sh/@pierre/diffs@1.7.2/es2022/edit.bundle.mjs");
+  src.textContent = "";
+  panel = new lib.File({ ...look, overflow: "wrap", themeType: document.documentElement.style.colorScheme });
+  panel.render({ file: { name: `${deck}.md`, contents: md }, containerWrapper: src });
+  await panel.prepareForEditing();
+  let wait;
+  editor = new Editor("file", { onChange: ({ file }) => {
+    // A text taken from the channel is this page's already.
+    if (file.contents === md) return;
+    md = file.contents;
+    keep();
+    clearTimeout(wait);
+    wait = setTimeout(async () => { tell({ md }); await build(); show(at, false); follow(); }, 150);
+  } });
+  editor.edit(panel);
+})();
+const show = (n, reveal = true) => {
+  at = Math.min(Math.max(n, 1), sections.length);
+  const night = cl.contains("dark") || !cl.contains("light") && system.matches !== cl.contains("inverse");
+  sections.forEach((s, j) => {
+    s.classList.toggle("on", j === at - 1);
+    // A film stops when its slide goes.
+    if (j !== at - 1) s.querySelector("video")?.pause();
+    const dark = s.classList.toggle("dark", cl.contains("dark") || !cl.contains("light") && night !== slides[j].cls.split(" ").includes("inverse"));
+    // An image named `-light` or `-dark` has a twin for the other scheme: the slide shows the one for its own.
+    for (const img of s.querySelectorAll(`img[src*="-light."], img[src*="-dark."]`)) {
+      const src = img.getAttribute("src").replace(/-(light|dark)(\.\w+)$/, `-${scheme(dark)}$2`);
+      if (src !== img.getAttribute("src")) img.src = src;
+    }
+  });
+  files = files.filter(([slide, file]) => slide.isConnected || file.cleanUp());
+  files.forEach(([slide, file]) => file.setThemeType(scheme(slide.classList.contains("dark"))));
+  panel?.setThemeType(scheme(night));
+  // Around a slide alone the ground is the slide's own scheme; in the overview and beside the source, the deck's.
+  document.documentElement.style.colorScheme = scheme(viewing() ? night : sections[at - 1].classList.contains("dark"));
+  history.replaceState(null, "", `${location.search}#${[at, ...views, ...schemes].filter(m => m === at || cl.contains(m)).join(".")}`);
+  // The channel holds what the hash holds but the view. A page tells it what it changed, unless it is in a view.
+  const mine = [at, ...schemes.filter(m => cl.contains(m))].join(".");
+  if (!viewing() && mine !== shared) tell({ state: shared = mine });
+  if (cl.contains("source")) edit().then(() => reveal && src.querySelector("diffs-container")?.shadowRoot.querySelector(`[data-line="${slides[at - 1].line}"]`).scrollIntoView({ block: "start" }));
+  // A source that closes lets go of the keys: typed on, they would rewrite the deck unseen.
+  else editor?.blur();
+  fit();
+  if (cl.contains("overview")) sections[at - 1].scrollIntoView({ block: "nearest" });
+};
+const open = () => {
+  const [n, ...on] = location.hash.slice(1).split(".");
+  [views, schemes].forEach(list => list.forEach(m => cl.toggle(m, m === list.find(m => on.includes(m)))));
+  show(parseInt(n) || 1);
+};
+const toggle = (m, list) => {
+  list.forEach(o => o === m ? cl.toggle(o) : cl.remove(o));
+  show(at);
+};
+const act = key => {
+  const step = { ArrowRight: 1, PageDown: 1, " ": 1, ArrowLeft: -1, PageUp: -1, ...cl.contains("overview") && { ArrowDown: per, ArrowUp: -per } }[key];
+  if (step) show(at + step);
+  if (key === "Home") show(1);
+  if (key === "End") show(sections.length);
+  if (key === "s") toggle("source", views);
+  if (key === "o" || key === "Enter" && cl.contains("overview")) toggle("overview", views);
+  if (key === "d") toggle(cl.contains("dark") ? "light" : cl.contains("light") ? "dark" : "inverse", schemes);
+  if (key === "Escape") { cl.remove(...views); show(at); }
+  if (key === "?") help.showModal();
+  if (key === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+};
+
+// The channel is a topic on the relay, named after the deck's address. The relay keeps nothing: a page that arrives asks,
+// and the others answer with the slide they are on, and with their markdown when it is not the file's.
+const topic = new URL(deck, location).href, me = Math.random().toString(36).slice(2, 8), dots = {};
+let ws, shared, heard = Promise.resolve(), sent = 0;
+const tell = msg => ws?.readyState === 1 && ws.send(JSON.stringify({ type: "publish", topic, from: me, ...msg }));
+// A text from elsewhere, a peer's, a dropped file's or the file's own when the draft is dropped: the source panel takes the part that differs, so the caret stays.
+const take = async text => {
+  if (text === md) return;
+  const spot = i => { const head = md.slice(0, i).split("\n"); return { line: head.length - 1, character: head.at(-1).length }; };
+  let a = 0, b = 0;
+  while (a < md.length && md[a] === text[a]) a++;
+  while (b < Math.min(md.length, text.length) - a && md.at(-1 - b) === text.at(-1 - b)) b++;
+  const edits = [{ range: { start: spot(a), end: spot(md.length - b) }, newText: text.slice(a, text.length - b) }];
+  md = text;
+  editor?.applyEdits(edits, false);
+  keep();
+  await build();
+  show(at, false);
+};
+// A pointer shows on the slide everyone is on, and goes three seconds after it last moved.
+const point = (who, [x, y]) => {
+  const dot = dots[who] ??= Object.assign(document.createElement("i"), { className: "pointer" });
+  dot.style.cssText = `left: ${x * 100}%; top: ${y * 100}%; background: hsl(${parseInt(who, 36) % 360} 90% 55%)`;
+  sections[parseInt(shared) - 1]?.append(dot);
+  clearTimeout(dot.rest);
+  dot.rest = setTimeout(() => dot.remove(), 3000);
+};
+const hear = async msg => {
+  if (msg.topic !== topic) return;
+  if (msg.hello) tell({ state: shared, ...md !== disk && { md } });
+  if (msg.md != null) await take(msg.md);
+  if (msg.state) {
+    shared = msg.state;
+    const [n, ...on] = shared.split(".");
+    if (!viewing()) {
+      schemes.forEach(m => cl.toggle(m, on.includes(m)));
+      show(+n);
+    }
+  }
+  if (msg.pointer) point(msg.from, msg.pointer);
+};
+// Messages are heard one at a time: a slide number means little before the text it counts in is drawn. A lost connection is opened again.
+const join = () => {
+  ws = new WebSocket("wss://relay.vbrajon.workers.dev/signal");
+  ws.onopen = () => { ws.send(JSON.stringify({ type: "subscribe", topics: [topic] })); tell({ hello: 1 }); };
+  ws.onmessage = e => { const next = () => hear(JSON.parse(e.data)); heard = heard.then(next, next); };
+  ws.onclose = () => setTimeout(join, 3000);
+};
+// A ping keeps a quiet connection open.
+setInterval(() => ws?.readyState === 1 && ws.send(`{"type":"ping"}`), 25000);
+
+// Saving: the markdown, a page that stands on its own, or a PDF.
+const swap = async (text, pattern, load) => {
+  const parts = await Promise.all([...text.matchAll(pattern)].map(m => load(m[1])));
+  return text.replace(pattern, () => parts.shift());
+};
+const uri = async url => {
+  const blob = await (await fetch(url)).blob();
+  return new Promise(done => Object.assign(new FileReader(), { onload: e => done(e.target.result) }).readAsDataURL(blob));
+};
+// A stylesheet with its imports and its files in itself; an import has its own files in already.
+const sheet = async url => swap(await swap(await (await fetch(url)).text(), /@import "(.+?)";/g, file => sheet(new URL(file, url))), /url\((?!["']?data:)(.+?)\)/g, async file => `url(${await uri(new URL(file, url))})`);
+const alone = async () => {
+  const carry = { deck, md: await swap(md, /(?<=!\[.*?\]\()(?!data:)(.+?)(?=\))/g, file => uri(new URL(file, home))) };
+  const head = `<link rel="icon" href="${await uri(new URL(favicon, location))}"><style>${await sheet(new URL(sheetUrl, location))}</style><script type="application/json" id="deck">${JSON.stringify(carry).replace(/</g, "\\u003c")}<\/script>`;
+  return (await (await fetch(location.pathname)).text()).replace(/<script type="module">/, tag => head + tag);
+};
+const download = (file, text, type) => Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: file }).click();
+const say = text => {
+  note.textContent = text;
+  note.animate([{ opacity: 1 }, { opacity: 1, offset: .8 }, { opacity: 0 }], 1600);
+};
+// The PDF holds a picture of each slide, two pixels to one: snapdom draws them, jsPDF binds them.
+const pdf = async name => {
+  say("Drawing the PDF");
+  const [{ snapdom }, { jsPDF }] = await Promise.all([import("https://esm.sh/@zumer/snapdom@3.10.0"), import("https://esm.sh/jspdf@4.2.1")]);
+  const doc = new jsPDF({ orientation: "landscape", unit: "px", format: [1600, 900], hotfixes: ["px_scaling"], compress: true });
+  cl.add("flat");
+  for (const [i, slide] of sections.entries()) {
+    const canvas = await (await snapdom(slide, { scale: 2, dpr: 1, embedFonts: true })).toCanvas();
+    if (i) doc.addPage();
+    doc.addImage(canvas.toDataURL("image/jpeg", .9), "JPEG", 0, 0, 1600, 900);
+  }
+  cl.remove("flat");
+  doc.save(`${name}.pdf`);
+};
+const offer = () => {
+  save.returnValue = "";
+  save.lastChild.lastChild.hidden = md === disk;
+  save.showModal();
+};
+save.addEventListener("close", async () => {
+  const name = deck.split("/").pop();
+  if (save.returnValue === "md") download(`${name}.md`, md, "text/markdown");
+  if (save.returnValue === "html") download(`${name}.html`, await alone(), "text/html");
+  if (save.returnValue === "pdf") await pdf(name);
+  if (save.returnValue === "drop") { await take(disk); tell({ md }); }
+});
+
+addEventListener("click", e => {
+  const slide = e.target.closest(".slide");
+  const link = e.target.closest(`.slide a[href^="#"]`);
+  if (e.target.closest(".tag.edited")) offer();
+  else if (slide && cl.contains("overview")) {
+    cl.remove("overview");
+    show(sections.indexOf(slide) + 1);
+  } else if (link) {
+    // A link to a slide keeps the view and the scheme, which its bare hash would drop.
+    e.preventDefault();
+    show(parseInt(link.hash.slice(1)));
+  } else if (touch && !e.target.closest("a, dialog")) show(at + ((cl.contains("turned") ? e.clientY / innerHeight : e.clientX / innerWidth) < .5 ? -1 : 1));
+});
+// Buttons never take focus, so space keeps moving slides instead of pressing the last button again.
+ctl.addEventListener("mousedown", e => e.preventDefault());
+ctl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) act(b.dataset.key); });
+// The editor reads the caret after the browser has moved it.
+document.addEventListener("selectionchange", () => src.contains(document.activeElement) && setTimeout(follow, 50));
+addEventListener("resize", fit);
+addEventListener("hashchange", open);
+system.addEventListener("change", () => show(at));
+// Ctrl or Cmd with S saves, with C copies the markdown when nothing is selected. Keys typed in the source panel are the editor's.
+addEventListener("keydown", e => {
+  const typing = e.composedPath().includes(src);
+  // In the overview the arrows and space move the slide, not the page.
+  if (cl.contains("overview") && (e.key.startsWith("Arrow") || e.key === " ")) e.preventDefault();
+  if (!e.metaKey && !e.ctrlKey) {
+    // On a slide that holds a film, space and Enter play or pause it, wherever the focus is; the arrows still move on.
+    const film = !cl.contains("overview") && sections[at - 1].querySelector("video");
+    if (e.key === "?" && help.open) help.close();
+    else if (typing || document.querySelector("dialog[open]")) return;
+    else if (film && [" ", "Enter"].includes(e.key)) {
+      e.preventDefault();
+      film.paused ? film.play() : film.pause();
+    } else act(e.key);
+    return;
+  }
+  if (e.key === "Enter") act("f");
+  if (e.key === "s") {
+    e.preventDefault();
+    offer();
+  }
+  if (e.key === "c" && !typing && !`${getSelection()}`) navigator.clipboard.writeText(md).then(() => say("Markdown copied"));
+});
+// The pointer goes to the channel as a place on the slide, at most 20 times a second.
+addEventListener("mousemove", e => {
+  ctl.classList.toggle("near", Math.abs(e.clientX - ctl.offsetLeft) < 320 && innerHeight - e.clientY < 160);
+  if (viewing() || e.timeStamp - sent < 50) return;
+  sent = e.timeStamp;
+  const box = sections[at - 1].getBoundingClientRect();
+  tell({ pointer: [(e.clientX - box.left) / box.width, (e.clientY - box.top) / box.height] });
+});
+// A markdown file dropped on the page becomes the deck's text, here and for everyone.
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", async e => {
+  e.preventDefault();
+  const file = [...e.dataTransfer.files].find(f => f.name.endsWith(".md"));
+  if (!file) return;
+  await take(await file.text());
+  tell({ md });
+});
+keep();
+src.textContent = md;
+await build();
+open();
+join();
+if (!localStorage.getItem("slides:help")) {
+  localStorage.setItem("slides:help", 1);
+  help.showModal();
+}
+</script>
+</body>
 </html>
