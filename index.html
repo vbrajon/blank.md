@@ -2,18 +2,18 @@
 <html lang="en" data-theme="blank">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Slides</title>
 <style>
   /* Engine: slides are drawn at 1600×900 and scaled to the window. It lays out; everything painted comes from the theme. */
   * { box-sizing: border-box; }
   /* The theme paints the ground around the slides, from the engine's measures: --x the slide's centre, --k its scale, and in the overview --z the zoom of a tile, --pad the margin beside the tiles. */
-  /* The page never zooms, and no browser enlarges its text: a slide is laid out to the pixel. */
+  /* A double tap never zooms the page, and no browser enlarges its text: a slide is laid out to the pixel. Two fingers still zoom, for a detail too small on a phone. */
   html, body { margin: 0; height: 100%; overflow: hidden; touch-action: manipulation; }
   html { color-scheme: light dark; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
-  /* On a phone the page is the slide and nothing else: a touch turns it, and neither scrolls, pinches, selects text, calls a menu nor flashes. */
-  @media (pointer: coarse) { html { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: #0000; } }
+  /* On a phone a touch turns the slide: it selects no text, calls no menu, flashes nothing, and pulls no page down to reload it. */
+  @media (pointer: coarse) { html { overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: #0000; } }
   body { --x: 50vw; }
   /* Every slide is laid out, so it can be measured; one shows. */
   .slide { display: flex; visibility: hidden; position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; margin: -450px 0 0 -800px; transform: scale(var(--k, 1)); flex-direction: column; overflow: hidden; }
@@ -588,13 +588,14 @@ addEventListener("click", e => {
 });
 // A phone turns the slides by touch. A tap on the half the deck reads towards goes on, on the other half goes back; a swipe turns the page, left to go on and right to go back. A phone held upright reads downwards.
 // The page takes the touch it answers: no click follows, and a second quick tap zooms nothing. A link, a control, a film and the dot of an edited slide keep their tap; a tap beside a dialog closes it.
+// A page zoomed with two fingers turns nothing: one finger moves over it.
 if (touch) {
   let from;
   addEventListener("touchstart", e => from = e.touches.length === 1 && [e.touches[0].clientX, e.touches[0].clientY]);
   addEventListener("touchend", e => {
     const to = e.changedTouches[0], box = e.target.closest("dialog");
     if (box === e.target) box.close();
-    if (!from || box) return;
+    if (!from || box || visualViewport.scale > 1) return;
     const turned = cl.contains("turned"), dx = to.clientX - from[0], dy = to.clientY - from[1], along = turned ? dy : dx;
     const swipe = Math.abs(along) > 40 && Math.abs(along) > Math.abs(turned ? dx : dy);
     const tap = Math.hypot(dx, dy) < 10 && !e.target.closest("a, button, input, select, textarea, summary, video, audio, .tag.edited");
